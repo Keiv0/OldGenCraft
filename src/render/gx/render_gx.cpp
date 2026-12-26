@@ -617,7 +617,8 @@ void applyMatrices(bool through, bool lit, bool chunk, bool fogOn) {
         }
         pm[0][0] = 2 * sx / FBW; pm[0][3] = 2 * ox / FBW - 1;
         pm[1][1] = -2 * sy / FBH; pm[1][3] = 1 - 2 * oy / FBH;
-        pm[2][2] = -1.0f / 65535.0f;
+        pm[2][2] = -0.998f / 65535.0f;
+        pm[2][3] = -0.001f;
         pm[3][3] = 1;
         GX_LoadProjectionMtx(pm, GX_ORTHOGRAPHIC);
         GX_SetViewport(0, 0, FBW, FBH, 0, 1);
@@ -898,6 +899,7 @@ void Renderer::Initialise() {
     GX_SetCopyFilter(GX_FALSE, rm->sample_pattern, GX_FALSE, rm->vfilter);
     GX_SetFieldMode(rm->field_rendering, rm->viHeight == 2 * rm->xfbHeight ? GX_ENABLE : GX_DISABLE);
     GX_SetDispCopyGamma(GX_GM_1_0);
+    GX_SetCopyClear(gxColour(0xFF000000u), GX_MAX_Z24);
     GX_SetColorUpdate(GX_TRUE);
     GX_SetAlphaUpdate(GX_FALSE);
     GX_SetDither(GX_FALSE);
@@ -953,7 +955,7 @@ void Renderer::EndFrame() {
     GX_SetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
     GX_SetColorUpdate(GX_TRUE);
     s_xfbIdx ^= 1;
-    GX_CopyDisp(MEM_K0_TO_K1(s_xfb[s_xfbIdx]), GX_FALSE);
+    GX_CopyDisp(MEM_K0_TO_K1(s_xfb[s_xfbIdx]), GX_TRUE);
 #if defined(WII_LOG_FRAMES)
     const unsigned long long tDone0 = sysTimeUs64();
 #endif

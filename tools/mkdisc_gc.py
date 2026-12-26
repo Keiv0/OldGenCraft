@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import os, struct, subprocess, sys, tempfile
+import os, random, struct, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PRE = os.path.join(os.environ.get("DEVKITPPC", "/opt/devkitpro/devkitPPC"), "bin", "powerpc-eabi-")
 DOL = os.path.join(HERE, "build", "gc", "mcgc.dol")
@@ -50,11 +50,29 @@ def table(names):
     rows[0][3] = len(rows)
     return rows
 
+def banner():
+    rnd = random.Random(4)
+    px = []
+    for y in range(16):
+        for x in range(48):
+            grass = y < 4 + (x * 7 % 5 + x * 3 % 4) // 2
+            k = rnd.choice((-18, -8, 0, 8, 18))
+            r, g, b = (92 + k, 158 + k, 58 + k) if grass else (134 + k, 96 + k, 67 + k)
+            px.append(0x8000 | r >> 3 << 10 | g >> 3 << 5 | b >> 3)
+    b = bytearray(b"BNR1".ljust(32, b"\0"))
+    for ty in range(0, 32, 4):
+        for tx in range(0, 96, 4):
+            for i in range(16): b += struct.pack(">H", px[(ty + i // 4) // 2 * 48 + (tx + i % 4) // 2])
+    for s, n in (("Minecraft", 32), ("Old-Gen Edition", 32), ("Minecraft: Old-Gen Edition", 64), ("Fan-made port", 64), ("Minecraft for the GameCube.", 128)):
+        b += s.encode().ljust(n, b"\0")
+    return bytes(b)
+
 def make(out, src, app, dol):
     for need in ("data/sound/sounds.bin", "data/sound/music.bin", "data/images/terrain.png"):
         if need not in src: raise ValueError("no %s: run tools/get_minecraft_files.pyw and choose GameCube" % need)
     up = lambda n, a=2048: (n + a - 1) // a * a
     app += b"\0" * (-len(app) % 32)
+    src = dict(src); src["opening.bnr"] = banner()
     rows = table(src)
     names, blob = [], b""
     for r in rows: names.append(len(blob)); blob += r[0].encode() + b"\0" if r[0] else b""
@@ -62,7 +80,7 @@ def make(out, src, app, dol):
     fst_at = up(0x2460 + len(app)); dol_at = up(fst_at + size); at = up(dol_at + len(dol))
     where = {}
     for p in sorted(src, key=lambda p: (p.startswith("data/sound/"), p)):
-        where[p] = (at, os.path.getsize(src[p])); at = up(at + where[p][1])
+        where[p] = (at, len(src[p]) if isinstance(src[p], bytes) else os.path.getsize(src[p])); at = up(at + where[p][1])
     fst = b""
     for r, n in zip(rows, names):
         a, b = (r[2], r[3]) if r[1] else where[r[2]]
@@ -80,7 +98,7 @@ def make(out, src, app, dol):
         for pos, data in ((fst_at, fst), (dol_at, dol)): f.seek(pos); f.write(data)
         for p, (pos, n) in where.items():
             f.seek(pos)
-            data = open(src[p], "rb").read()
+            data = src[p] if isinstance(src[p], bytes) else open(src[p], "rb").read()
             assert len(data) == n, p
             f.write(data)
         f.truncate(up(at + 32768, 32768))
