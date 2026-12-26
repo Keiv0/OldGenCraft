@@ -791,7 +791,7 @@ bool controlSchemeSelectable(int scheme) {
 #if defined(PLATFORM_3DS)
     return scheme < SCHEME_DS3 || scheme == SCHEME_VITA;
 #endif
-    return scheme < SCHEME_DS3 || g_pspIsGo || g_onEmulator;
+    return scheme < SCHEME_DS3 || g_pspIsGo || g_onEmulator || (scheme == SCHEME_VITA && s_haveController);
 #endif
 }
 
