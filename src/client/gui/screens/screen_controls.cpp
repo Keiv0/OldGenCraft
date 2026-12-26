@@ -46,16 +46,22 @@ const unsigned int kLogical[CA_COUNT] = {
     ACT_DROP, ACT_INVENTORY, ACT_CRAFT, ACT_THIRDPERSON,
 };
 
+#if defined(PLATFORM_3DS)
+
+const unsigned int LOOK_RIGHT = BTN_CROSS, LOOK_DOWN = BTN_CIRCLE;
+#else
+const unsigned int LOOK_RIGHT = BTN_CIRCLE, LOOK_DOWN = BTN_CROSS;
+#endif
 const unsigned int kPhys[CONTROL_SCHEMES][CA_COUNT] = {
 
     { BTN_LTRIGGER, BTN_RTRIGGER, BTN_START, BTN_DOWN, BTN_UP,
       BTN_LEFT, BTN_RIGHT,
-      BTN_SQUARE, BTN_CIRCLE, BTN_TRIANGLE, BTN_CROSS,
+      BTN_SQUARE, LOOK_RIGHT, BTN_TRIANGLE, LOOK_DOWN,
       0, 0, 0, 0 },
 
     { BTN_LTRIGGER, BTN_RTRIGGER, BTN_UP, BTN_DOWN, BTN_START,
       BTN_LEFT, BTN_RIGHT,
-      BTN_SQUARE, BTN_CIRCLE, BTN_TRIANGLE, BTN_CROSS,
+      BTN_SQUARE, LOOK_RIGHT, BTN_TRIANGLE, LOOK_DOWN,
       0, 0, 0, 0 },
 
     { BTN_TRIANGLE, BTN_SQUARE, BTN_CROSS, BTN_CIRCLE, BTN_START,
@@ -1014,6 +1020,10 @@ void controlsPageInput(MenuState& s, unsigned int pressed) {
 
 unsigned int controlSchemeButtonFor(unsigned int logical) {
     int scheme = controlSchemeActive();
+#if defined(PLATFORM_3DS)
+    if (scheme <= 0 && logical == BTN_CIRCLE) return LOOK_RIGHT;
+    if (scheme <= 0 && logical == BTN_CROSS) return LOOK_DOWN;
+#endif
     if (scheme <= 0) return logical;
     for (int a = 0; a < CA_COUNT; a++)
         if (kLogical[a] == logical) return kPhys[scheme][a];
@@ -1046,7 +1056,9 @@ unsigned int controlSchemeRemap(unsigned int buttons) {
 #endif
 
     int scheme = controlSchemeActive();
+#if !defined(PLATFORM_3DS)
     if (scheme <= 0) return buttons;
+#endif
 
     unsigned int owned = 0;
     for (int a = 0; a < CA_COUNT; a++) owned |= kLogical[a] | kPhys[scheme][a];
