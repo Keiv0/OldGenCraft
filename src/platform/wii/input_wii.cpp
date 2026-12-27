@@ -61,9 +61,11 @@ template <int N> unsigned int mapped(unsigned int held, const Map (&m)[N]) {
 
 #if defined(REMOTE_POINTER)
 
-void stick(const joystick_t& j, unsigned char* x, unsigned char* y) {
+void stick(const joystick_t& j, unsigned char* x, unsigned char* y, int full = 0) {
     const int cx = (int)j.pos.x - (int)j.center.x, cy = (int)j.pos.y - (int)j.center.y;
-    const int rx = ((int)j.max.x - (int)j.min.x) / 2, ry = ((int)j.max.y - (int)j.min.y) / 2;
+    int rx = ((int)j.max.x - (int)j.min.x) / 2, ry = ((int)j.max.y - (int)j.min.y) / 2;
+    if (full && rx > full) rx = full;
+    if (full && ry > full) ry = full;
     if (rx <= 0 || ry <= 0) return;
     *x = axis(cx, rx);
     *y = axis(-cy, ry);
@@ -271,8 +273,10 @@ void inputPeek(InputPad* pad) {
             { WPAD_CLASSIC_BUTTON_UP, BTN_UP }, { WPAD_CLASSIC_BUTTON_DOWN, BTN_DOWN },
             { WPAD_CLASSIC_BUTTON_LEFT, BTN_LEFT }, { WPAD_CLASSIC_BUTTON_RIGHT, BTN_RIGHT } };
         pad->buttons |= mapped(b, kCc);
-        stick(w->exp.classic.ljs, &pad->lx, &pad->ly);
-        stick(w->exp.classic.rjs, &pad->rx, &pad->ry);
+
+        const bool wiiU = w->exp.classic.type == 2;
+        stick(w->exp.classic.ljs, &pad->lx, &pad->ly, wiiU ? 0 : 20);
+        stick(w->exp.classic.rjs, &pad->rx, &pad->ry, wiiU ? 0 : 10);
     }
 #endif
     if (pad->buttons & BTN_DOWN) pad->buttons |= BTN_R3;
