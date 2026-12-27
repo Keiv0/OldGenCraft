@@ -258,8 +258,13 @@ data/texturepacks/My Pack/
 └── images/           same names and folders as data/images/
 ```
 
-Keep the size of every picture and save it as a PNG without interlacing. You choose the pack
-when you create a world, or later in its World Settings.
+Keep the size of every picture and save it as a PNG without interlacing.
+
+**Items:** the game draws items, in your hand too, and the block icons from
+`images/gui/gui_blocks.png`, not from `gui/items.png`. Start from the game's own `gui_blocks.png`
+and paint your 16x16 items over the ones in it.
+
+You choose the pack when you create a world, or later in its World Settings.
 
 </details>
 

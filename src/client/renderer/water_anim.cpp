@@ -139,7 +139,7 @@ void liquidsReloadPack() {
         char path[320];
         snprintf(path, sizeof path, "%s/images/anim/%s.png", dir, kNames[i]);
         Texture t = {};
-        if (!textureLoad(path, &t)) continue;
+        if (!textureLoad16Optional(path, &t, TEX_FMT_8888)) continue;
         const int frames = t.realW == b.size ? t.realH / b.size : 0;
         if (frames <= 0) { textureFree(&t); continue; }
         b.pack = t;
