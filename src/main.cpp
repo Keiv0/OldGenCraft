@@ -101,7 +101,8 @@ static void detectLowMemPsp(void) {
 #if defined(PLATFORM_PSP)
     const int poolMB = g_lowMemPsp ? (n >= 16 ? 6 : n - 10) : n >= 48 ? 20 : n - 28;
 #elif defined(PLATFORM_GC)
-    const int poolMB = 0;
+
+    const int poolMB = 3;
 #elif defined(PLATFORM_WII)
     const int poolMB = 24;
 #elif defined(PLATFORM_3DS)

@@ -864,6 +864,15 @@ void renderGxTexelsWritten(const void* px, int x, int y, int w, int h) {
     }
 }
 
+static GXRModeObj* s_tv = 0;
+static bool s_deflicker = false;
+static int s_filterSet = -1;
+void renderGxSetDeflicker(bool on) { s_deflicker = on; }
+
+static int s_margin = 0;
+void renderGxSetMargins(bool on) { s_margin = on ? 24 : 0; }
+int renderGxMargins() { return s_margin; }
+
 void renderGxSetWidescreen(bool wide) { s_aspectK = (480.0f / 272.0f) / (wide ? 16.0f / 9.0f : 4.0f / 3.0f); }
 
 #if defined(PLATFORM_GC)
@@ -896,7 +905,8 @@ void Renderer::Initialise() {
     GX_SetPixelFmt(GX_PF_RGB8_Z24, GX_ZC_LINEAR);
     GX_SetDispCopySrc(0, 0, FBW, FBH);
     GX_SetDispCopyDst(rm->fbWidth, GX_SetDispCopyYScale(GX_GetYScaleFactor(FBH, rm->xfbHeight)));
-    GX_SetCopyFilter(GX_FALSE, rm->sample_pattern, GX_FALSE, rm->vfilter);
+    s_tv = rm;
+    s_filterSet = -1;
     GX_SetFieldMode(rm->field_rendering, rm->viHeight == 2 * rm->xfbHeight ? GX_ENABLE : GX_DISABLE);
     GX_SetDispCopyGamma(GX_GM_1_0);
     GX_SetCopyClear(gxColour(0xFF000000u), GX_MAX_Z24);
@@ -954,6 +964,12 @@ void Renderer::EndFrame() {
     GX_SetScissor(0, 0, FBW, FBH);
     GX_SetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
     GX_SetColorUpdate(GX_TRUE);
+    const int soft = s_deflicker && !(s_tv->viTVMode & VI_NON_INTERLACE);
+    if (soft != s_filterSet) {
+        static u8 lines[7] = { 8, 8, 10, 12, 10, 8, 8 };
+        GX_SetCopyFilter(GX_FALSE, s_tv->sample_pattern, soft ? GX_TRUE : GX_FALSE, lines);
+        s_filterSet = soft;
+    }
     s_xfbIdx ^= 1;
     GX_CopyDisp(MEM_K0_TO_K1(s_xfb[s_xfbIdx]), GX_TRUE);
 #if defined(WII_LOG_FRAMES)
@@ -1241,6 +1257,6 @@ void* Renderer::FrameAlloc(int bytes) { return arenaAlloc(bytes); }
 void* Renderer::FrameAllocPriority(int bytes) { return arenaAlloc(bytes); }
 void* Renderer::ListAlloc(int bytes) { return arenaAlloc(bytes); }
 unsigned int Renderer::FrameId() { return s_frameId; }
-void Renderer::UiSpare(int* x, int* y) { *x = VX0; *y = VY0; }
+void Renderer::UiSpare(int* x, int* y) { *x = VX0 - s_margin; *y = VY0 - s_margin; }
 void Renderer::UiShift(int dx, int dy) { s_uiShift[0] = dx; s_uiShift[1] = dy; }
 void Renderer::UiFill(bool on) { s_uiFill = on; }

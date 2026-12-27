@@ -8,6 +8,37 @@
 #include "render/render_manager.h"
 #endif
 
+#if defined(REMOTE_POINTER)
+
+extern "C" {
+int __real_wiiuse_read_data(wiimote_t* wm, unsigned char* buf, uint addr, uword len, cmd_blk_cb cb);
+int wiiuse_write_data(wiimote_t* wm, uint addr, unsigned char* data, unsigned char len, cmd_blk_cb cb);
+}
+namespace {
+const uint EXP_DATA = 0x04A40020, EXP_WAKE1 = 0x04A400F0, EXP_WAKE2 = 0x04A400FB;
+const uword EXP_BYTES = 224;
+cmd_blk_cb s_expDone = 0;
+int s_expTries = 0;
+void expRead(wiimote_t* wm, unsigned char* data, uword len) {
+    const unsigned char* id = data + 220;
+    const bool blank = len < EXP_BYTES || !(id[0] | id[1] | id[2] | id[3]) || (id[0] & id[1] & id[2] & id[3]) == 0xFF;
+    if (blank && s_expTries++ < 200) {
+        unsigned char on = 0x55, off = 0;
+        wiiuse_write_data(wm, EXP_WAKE1, &on, 1, 0);
+        wiiuse_write_data(wm, EXP_WAKE2, &off, 1, 0);
+        if (__real_wiiuse_read_data(wm, data, EXP_DATA, EXP_BYTES, expRead)) return;
+    }
+    s_expDone(wm, data, len);
+}
+}
+extern "C" int __wrap_wiiuse_read_data(wiimote_t* wm, unsigned char* buf, uint addr, uword len, cmd_blk_cb cb) {
+    if (addr != EXP_DATA || len != EXP_BYTES || !cb) return __real_wiiuse_read_data(wm, buf, addr, len, cb);
+    s_expDone = cb;
+    s_expTries = 0;
+    return __real_wiiuse_read_data(wm, buf, addr, len, expRead);
+}
+#endif
+
 int  g_wiiPad = 0;
 bool g_wiiPlaying = false;
 bool g_wiiNunchuk = false;
@@ -153,7 +184,7 @@ void inputPointerLook(float* x, float* y) {
     float dt = (now - s_was) * 1e-6f;
     s_was = now;
     if (dt > 0.1f) { dt = 0; s_ease = 0; }
-    if (g_wiiPad < 2 || !g_wiiNunchuk || !s_seen) return;
+    if (g_wiiPad < 2 || !s_seen) return;
     s_ease = fminf(1.0f, s_ease + dt * 2);
     const float DEAD = 0.16f, FULL = 0.85f, SPEED = 180.0f;
     const float dx = (s_mx - 240) / 240, dy = (s_my - 136) / 240, off = sqrtf(dx * dx + dy * dy);

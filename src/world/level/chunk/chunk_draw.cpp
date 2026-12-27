@@ -61,6 +61,8 @@ float chunkPackDecodeY(int q, int oy) { return (float)q / (float)POS_ENC + oy; }
 
 static MeshPool* s_pool = 0;
 static unsigned s_poolBytes = 0;
+static MeshPool* s_spare = 0;
+static const unsigned SPARE_BYTES = 256u << 10;
 static SysSema s_poolLock = -1;
 void chunkMeshPoolInit(void* mem, unsigned bytes) {
     if (!mem || s_pool) return;
@@ -69,6 +71,12 @@ void chunkMeshPoolInit(void* mem, unsigned bytes) {
     alignas(MeshPool) static char room[sizeof(MeshPool)];
     s_pool = new (room) MeshPool(mem, bytes);
     s_poolBytes = bytes;
+#if defined(PLATFORM_WII) || defined(PLATFORM_3DS)
+    if (void* spare = memalign(64, SPARE_BYTES)) {
+        alignas(MeshPool) static char spareRoom[sizeof(MeshPool)];
+        s_spare = new (spareRoom) MeshPool(spare, SPARE_BYTES);
+    }
+#endif
 }
 unsigned chunkMeshPoolBytes() { return s_pool ? s_poolBytes : 0; }
 
@@ -108,11 +116,34 @@ static void* meshAlloc(size_t n) {
     return p;
 }
 void chunkMeshFree(void* p) {
-    if (!s_pool || !s_pool->owns(p)) { free(p); return; }
+    MeshPool* const from = s_pool && s_pool->owns(p) ? s_pool : s_spare && s_spare->owns(p) ? s_spare : 0;
+    if (!from) { free(p); return; }
     sysSemaWait(s_poolLock);
-    s_pool->free(p);
+    from->free(p);
     sysSemaSignal(s_poolLock);
 }
+
+#if defined(PLATFORM_WII) || defined(PLATFORM_3DS)
+unsigned g_newBorrowed = 0;
+static void* newOrNull(size_t n) {
+    void* p = malloc(n ? n : 1);
+    if (p || !s_pool) return p;
+    sysSemaWait(s_poolLock);
+    if (s_spare) p = s_spare->alloc(n);
+    if (!p) p = s_pool->alloc(n);
+    if (p) g_newBorrowed++;
+    sysSemaSignal(s_poolLock);
+    return p;
+}
+void* operator new(size_t n) { void* p = newOrNull(n); if (!p) abort(); return p; }
+void* operator new[](size_t n) { return operator new(n); }
+void* operator new(size_t n, const std::nothrow_t&) noexcept { return newOrNull(n); }
+void* operator new[](size_t n, const std::nothrow_t&) noexcept { return newOrNull(n); }
+void operator delete(void* p) noexcept { chunkMeshFree(p); }
+void operator delete[](void* p) noexcept { chunkMeshFree(p); }
+void operator delete(void* p, size_t) noexcept { chunkMeshFree(p); }
+void operator delete[](void* p, size_t) noexcept { chunkMeshFree(p); }
+#endif
 
 static size_t vboBytes(size_t b) {
     if (b <= 4096) return (b + 63) & ~(size_t)63;

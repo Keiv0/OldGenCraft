@@ -61,6 +61,10 @@ const Row kRows[] = {
 
     { LCE_SET_GRAPHICS, "Widescreen",            "Widescreen" },
 #endif
+#if defined(PLATFORM_WII)
+    { LCE_SET_GRAPHICS, "Deflicker",             "Deflicker" },
+    { LCE_SET_GRAPHICS, "Fit HUD to TV",         "Fit HUD to TV" },
+#endif
 #if defined(PLATFORM_PS2)
     { LCE_SET_GRAPHICS, "Progressive Scan",      "Progressive Scan" },
 #endif

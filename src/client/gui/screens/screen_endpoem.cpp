@@ -29,6 +29,9 @@
 
 bool g_endPoemOpen = false;
 
+#if defined(PLATFORM_WII)
+int renderGxMargins();
+#endif
 namespace {
 
 enum { M_C2 = 1, M_C3 = 2, M_N8 = 3, M_N9 = 4 };
@@ -136,6 +139,9 @@ void spare(int* x, int* y) {
     *y = (int)ceilf(fmaxf(0.0f, (h / glesUiScale() - LCE_SCREEN_H) / 2));
 #else
     g_renderer.UiSpare(x, y);
+#if defined(PLATFORM_WII)
+    *x += renderGxMargins(); *y += renderGxMargins();
+#endif
 #endif
 }
 

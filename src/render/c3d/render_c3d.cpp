@@ -90,12 +90,14 @@ template <class T, class U> void put(T& v, U n) { if (v != (T)n) { v = (T)n; s_c
 void matrixSet() { if (s_mode != Renderer::MATRIX_MODE_MODEL) s_changed = true; }
 void postMul(const float* m) { mul(cur(), cur(), m); matrixSet(); }
 void rotate(int a, int b, float rad) {
-    float m[16];
-    identity(m);
+    float* const m = cur();
     const float c = cosf(rad), s = sinf(rad);
-    m[a * 4 + a] = c; m[a * 4 + b] = s;
-    m[b * 4 + a] = -s; m[b * 4 + b] = c;
-    postMul(m);
+    for (int i = 0; i < 4; i++) {
+        const float p = m[a * 4 + i], q = m[b * 4 + i];
+        m[a * 4 + i] = p * c + q * s;
+        m[b * 4 + i] = q * c - p * s;
+    }
+    matrixSet();
 }
 
 unsigned int s_colour = 0xFFFFFFFFu;
@@ -380,6 +382,11 @@ void setVtxMode(int mode) {
         AttrInfo_AddLoader(a, 2, GPU_UNSIGNED_BYTE, 2);
         AttrInfo_AddLoader(a, 3, GPU_BYTE, 4);
         AttrInfo_AddLoader(a, 0, GPU_SHORT, 3);
+    } else if (mode == 2) {
+        AttrInfo_AddLoader(a, 1, GPU_FLOAT, 2);
+        AttrInfo_AddLoader(a, 3, GPU_BYTE, 4);
+        AttrInfo_AddLoader(a, 0, GPU_FLOAT, 3);
+        AttrInfo_AddFixed(a, 2);
     } else {
         AttrInfo_AddLoader(a, 0, GPU_FLOAT, 3);
         AttrInfo_AddLoader(a, 1, GPU_FLOAT, 2);
@@ -564,6 +571,10 @@ struct Kept { const void* src; Vtx* v; int count, cap; unsigned int colour; };
 Kept s_kept[8] = {};
 Kept* keptOf(const void* p) { if (p) for (Kept& k : s_kept) if (k.src == p) return &k; return 0; }
 
+struct Again { const void* src; const Vtx* v; int count; unsigned int frame; };
+Again s_again[32];
+Again& againOf(const void* p) { return s_again[(u32)p >> 5 & 31]; }
+
 void drawStream(Renderer::ePrimitiveType prim, int count, const unsigned char* data, const Layout& L, bool fullRect) {
     CTR_STAT(CTRS_VERTS, count); CTR_STAT(CTRS_DRAWS, prim != Renderer::PRIMITIVE_TYPE_SPRITES);
     DecVtx a, b;
@@ -596,6 +607,13 @@ void drawStream(Renderer::ePrimitiveType prim, int count, const unsigned char* d
         L.no < 0 && L.stride == (int)sizeof(Pct) && !L.through && s_texProj == Renderer::TEXPROJ_NONE && !((size_t)data & 3) && !keptOf(data)) {
         const Pct* p = (const Pct*)data;
         const int quads = count / 6;
+        Again& was = againOf(data);
+        if (was.src == data && was.count == count && was.frame == s_frameId) {
+            setVtxMode(0);
+            vertsAt(was.v, sizeof(Vtx));
+            C3D_DrawElements(GPU_TRIANGLES, count, C3D_UNSIGNED_SHORT, s_quads);
+            return;
+        }
         int q = 0;
         for (; q < quads; q++)
             if (memcmp(&p[q * 6], &p[q * 6 + 3], sizeof(Pct)) || memcmp(&p[q * 6 + 2], &p[q * 6 + 4], sizeof(Pct))) break;
@@ -608,6 +626,7 @@ void drawStream(Renderer::ePrimitiveType prim, int count, const unsigned char* d
                     o->x = v.x; o->y = v.y; o->z = v.z; o->u = v.u; o->v = v.v; o->c = v.c;
                     o->n[0] = o->n[1] = 0; o->n[2] = 127; o->n[3] = 0;
                 }
+            if (inArena(data)) { was.src = data; was.v = first; was.count = count; was.frame = s_frameId; }
             setVtxMode(0);
             vertsAt(first, sizeof(Vtx));
             C3D_DrawElements(GPU_TRIANGLES, count, C3D_UNSIGNED_SHORT, s_quads);
@@ -636,6 +655,38 @@ void drawStream(Renderer::ePrimitiveType prim, int count, const unsigned char* d
     C3D_DrawArrays(mode, 0, count);
 }
 
+struct Box { const void* src; unsigned char* v; unsigned int frame; volatile bool fresh; };
+const int BOXES = 512, BOX_VERTS = 36, BOX_BYTES = BOX_VERTS * 24;
+Box s_box[BOXES];
+bool drawBox(const unsigned char* data) {
+    unsigned int at = ((u32)data >> 5) * 2654435761u >> 23;
+    int tries = 0;
+    while (s_box[at].src && s_box[at].src != data) { if (++tries == 16) return false; at = (at + 1) % BOXES; }
+    Box& b = s_box[at];
+    if (!b.v) b.v = (unsigned char*)linearAlloc(BOX_BYTES);
+    if (!b.v) return false;
+    b.src = data;
+    if (b.fresh && (memcmp(b.v, data, 24) || memcmp(b.v + BOX_BYTES - 24, data + BOX_BYTES - 24, 24))) b.fresh = false;
+#if CTR_CHECK_STATE
+    if (b.fresh && memcmp(b.v, data, BOX_BYTES)) printf("BOX STALE\n");
+#endif
+    if (!b.fresh) {
+        if (b.frame == s_frameId) return false;
+        b.fresh = true;
+        memcpy(b.v, data, BOX_BYTES);
+        flushCache(b.v, BOX_BYTES);
+    }
+    b.frame = s_frameId;
+    setVtxMode(2);
+    C3D_BufInfo* i = C3D_GetBufInfo();
+    BufInfo_Init(i);
+    BufInfo_Add(i, b.v, 24, 3, 0x210);
+    C3D_FixedAttribSet(3, (float)(s_colour & 255), (float)(s_colour >> 8 & 255), (float)(s_colour >> 16 & 255), (float)(s_colour >> 24));
+    C3D_DrawArrays(GPU_TRIANGLES, 0, BOX_VERTS);
+    CTR_STAT(CTRS_DRAWS, 1);
+    return true;
+}
+
 const float Z_NEAR = 50000.0f, Z_FAR = 10000.0f;
 void unif(int id, float x, float y, float z, float w) { C3D_FVUnifSet(GPU_VERTEX_SHADER, id, x, y, z, w); }
 
@@ -661,14 +712,17 @@ void loadModel(bool lit, bool chunk) {
     } else loadClip(s_clip);
     if (!lit) return;
 
-    float d[3][4];
+    float d[3][4], len[4];
+    for (int i = 0; i < 4; i++) {
+        const RenderVec3& w = s_lightDir[i];
+        len[i] = lightOn(i) ? sqrtf(w.x * w.x + w.y * w.y + w.z * w.z) : 0;
+    }
     for (int c = 0; c < 3; c++) {
         const float* v = model + c * 4;
         const float l = sqrtf(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]), k = l > 0 ? 1.0f / (127.0f * l) : 0;
         for (int i = 0; i < 4; i++) {
             const RenderVec3& w = s_lightDir[i];
-            const float len = sqrtf(w.x * w.x + w.y * w.y + w.z * w.z);
-            d[c][i] = lightOn(i) && len > 0 ? (v[0] * w.x + v[1] * w.y + v[2] * w.z) * k / len : 0;
+            d[c][i] = len[i] > 0 ? (v[0] * w.x + v[1] * w.y + v[2] * w.z) * k / len[i] : 0;
         }
     }
     unif(u_dirx, d[0][0], d[0][1], d[0][2], d[0][3]);
@@ -928,6 +982,8 @@ void draw(Renderer::ePrimitiveType prim, int count, const void* data, int vType)
             if (x > s_measure[2]) s_measure[2] = x;
             if (y > s_measure[3]) s_measure[3] = y;
         }
+    if (vType == Renderer::VERTEX_TYPE_PTN && count == BOX_VERTS && prim == Renderer::PRIMITIVE_TYPE_TRIANGLE_LIST &&
+        s_texProj == Renderer::TEXPROJ_NONE && !inArena(data) && drawBox((const unsigned char*)data)) return;
     drawStream(prim, count, (const unsigned char*)data, L, fullRect);
 }
 }
@@ -937,6 +993,7 @@ void renderC3dPixelsWritten(const void* p, size_t bytes) {
     if (Kept* k = keptOf(p)) k->count = 0;
     if ((u32)p - __ctru_linear_heap < __ctru_linear_heap_size) { flushCache(p, bytes); return; }
     if (!s_touchReady) return;
+    for (Box& b : s_box) if (b.src && (u32)b.src < (u32)p + bytes && (u32)p < (u32)b.src + BOX_BYTES) b.fresh = false;
     LightLock_Lock(&s_touchLock);
     s_touched.push_back({ p, bytes });
     s_touchPending = true;
@@ -1239,16 +1296,14 @@ void Renderer::MatrixPush() {
 }
 void Renderer::MatrixPop() { Stack& s = s_stack[s_mode]; if (s.top > 0) s.top--; matrixSet(); }
 void Renderer::MatrixTranslate(float x, float y, float z) {
-    float m[16];
-    identity(m);
-    m[12] = x; m[13] = y; m[14] = z;
-    postMul(m);
+    float* const m = cur();
+    for (int i = 0; i < 4; i++) m[12 + i] += m[i] * x + m[4 + i] * y + m[8 + i] * z;
+    matrixSet();
 }
 void Renderer::MatrixScale(float x, float y, float z) {
-    float m[16];
-    identity(m);
-    m[0] = x; m[5] = y; m[10] = z;
-    postMul(m);
+    float* const m = cur();
+    for (int i = 0; i < 4; i++) { m[i] *= x; m[4 + i] *= y; m[8 + i] *= z; }
+    matrixSet();
 }
 void Renderer::MatrixTranslateV(const RenderVec3* v) { MatrixTranslate(v->x, v->y, v->z); }
 void Renderer::MatrixScaleV(const RenderVec3* v) { MatrixScale(v->x, v->y, v->z); }
@@ -1313,7 +1368,7 @@ float g_terrainLodBias = -1.5f;
 void Renderer::StateSetTextureLodSlope(float, float bias) { put(s_lodConst, false); put(s_lodValue, bias + g_terrainLodBias); }
 void Renderer::StateSetFogEnable(bool on) { put(s_fog, on); }
 void Renderer::StateSetFog(float n, float f, unsigned int abgr) { put(s_fogNear, n); put(s_fogFar, f); put(s_fogColour, abgr); }
-void Renderer::StateSetLightingEnable(bool on) { put(s_lighting, on); }
+void Renderer::StateSetLightingEnable(bool on) { s_lighting = on; }
 void Renderer::StateSetLightEnable(int light, bool on) { put(s_light[light & 3], on); }
 void Renderer::StateSetLightDirection(int light, const RenderVec3* d) { s_changed = true; s_lightDir[light & 3] = *d; }
 void Renderer::StateSetLightColour(int light, unsigned int abgr) { put(s_lightColour[light & 3], abgr); }

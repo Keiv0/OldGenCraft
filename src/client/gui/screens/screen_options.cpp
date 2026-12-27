@@ -162,6 +162,10 @@ static const OptionRowDef g_optionRows[OPT_CATEGORIES][OPT_MAX_ROWS] = {
 
         { 0,              "Widescreen",  {"Off", "On", 0, 0}, 2, 0 },
 #endif
+#if defined(PLATFORM_WII)
+        { 0,              "Deflicker",   {"Off", "On", 0, 0}, 2, 0 },
+        { 0,              "Fit HUD to TV", {"Off", "On", 0, 0}, 2, 0 },
+#endif
 #if defined(PLATFORM_PS2)
 
         { 0,              "Progressive Scan", {"Off", "On", 0, 0}, 2, 0 },
@@ -185,7 +189,7 @@ static const OptionRowDef g_optionRows[OPT_CATEGORIES][OPT_MAX_ROWS] = {
 #if defined(PLATFORM_PS2)
 static const int g_optionRowCount[OPT_CATEGORIES] = { 15, 5, 14, 9 };
 #elif defined(PLATFORM_WII)
-static const int g_optionRowCount[OPT_CATEGORIES] = { 15, 5, 13, 9 };
+static const int g_optionRowCount[OPT_CATEGORIES] = { 15, 5, 15, 9 };
 #elif defined(PLATFORM_ANDROID)
 static const int g_optionRowCount[OPT_CATEGORIES] = { 17, 11, 12, 9 };
 #elif defined(PLATFORM_3DS)
@@ -236,6 +240,8 @@ void renderPs2SetProgressive(bool prog);
 #elif defined(PLATFORM_WII)
 void renderGxSetWidescreen(bool wide);
 bool renderGxTvIsWide();
+void renderGxSetDeflicker(bool on);
+void renderGxSetMargins(bool on);
 #endif
 
 #define CAT_GRAPHICS    2
@@ -253,6 +259,8 @@ bool renderGxTvIsWide();
 #define ROW_FOG         11
 #define ROW_WIDESCREEN  12
 #define ROW_PROGRESSIVE 13
+#define ROW_DEFLICKER   13
+#define ROW_FITHUD   14
 
 #if defined(PLATFORM_PC)
 
@@ -300,7 +308,7 @@ static bool fancyLeavesFit() { return true; }
 static bool fancyLeavesFit() { return !g_lowMemPsp || chunkMeshPoolBytes() >= (6u << 20); }
 #endif
 
-#if defined(PLATFORM_TV) || defined(PLATFORM_PC)
+#if (defined(PLATFORM_TV) && !defined(PLATFORM_GC)) || defined(PLATFORM_PC)
 static bool fancyFits(int) { return true; }
 #else
 static bool fancyFits(int rd) { return !g_lowMemPsp || rd == 0; }
@@ -421,6 +429,8 @@ static void optionsApply() {
     renderPs2SetProgressive(g_optionValueIdx[CAT_GRAPHICS][ROW_PROGRESSIVE] != 0);
 #elif defined(PLATFORM_WII)
     renderGxSetWidescreen(g_optionValueIdx[CAT_GRAPHICS][ROW_WIDESCREEN] != 0);
+    renderGxSetDeflicker(g_optionValueIdx[CAT_GRAPHICS][ROW_DEFLICKER] != 0);
+    renderGxSetMargins(g_optionValueIdx[CAT_GRAPHICS][ROW_FITHUD] != 0);
 #endif
     g_difficulty  = g_optionValueIdx[CAT_GAME][ROW_DIFFICULTY];
     soundSetVolume(g_optionValueIdx[CAT_AUDIO][ROW_SOUNDVOL] / 10.0f);
@@ -497,12 +507,15 @@ static void optionsSetDefaults() {
 #endif
 
     if (g_lowMemPsp) g_optionValueIdx[CAT_GRAPHICS][ROW_CLOUDS] = 2;
-#if defined(PLATFORM_TV)
+#if defined(PLATFORM_TV) && !defined(PLATFORM_GC)
     g_optionValueIdx[CAT_GRAPHICS][ROW_LEAVES] = 2;
 #endif
 #if defined(PLATFORM_WII)
     g_optionValueIdx[CAT_GRAPHICS][ROW_WIDESCREEN] = renderGxTvIsWide();
     g_optionValueIdx[CAT_GRAPHICS][ROW_FPSCAP30] = 1;
+#if defined(PLATFORM_GC)
+    g_optionValueIdx[CAT_GRAPHICS][ROW_FITHUD] = 1;
+#endif
 #endif
 }
 
