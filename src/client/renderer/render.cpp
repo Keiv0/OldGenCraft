@@ -2304,7 +2304,8 @@ void gameRender(MenuState& s) {
         renderSunOrMoon(a, true,  px0, py0, pz0);
         renderSunOrMoon(a, false, px0, py0, pz0);
         renderStars(a, px0, py0, pz0);
-        if (!eyeSubmerged) renderSkyVoid(px0, py0, pz0);
+
+        if (!eyeSubmerged) renderSkyVoid(px0, g_camY, pz0);
         }
         g_renderer.MatrixMode(Renderer::MATRIX_MODE_PROJECTION);
         g_renderer.MatrixPop();
