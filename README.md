@@ -139,8 +139,8 @@ Every zip has a `README.txt` with the same steps.
 > they are.
 
 Keep the game and its `data` folder together. Worlds are saved in a `saves` folder next to the
-game. On Android that folder is in `games/com.mcoldgen`, and on the GameCube they go to an SD
-card, or to the memory card in slot A. **Back them up before you update.**
+game. On Android that folder is in `games/com.mcoldgen`, on the GameCube they go to an SD
+card, or to the memory card in slot A, and on the Xbox to `E:\UDATA\4d434f47`. **Back them up before you update.**
 
 ## Minecraft's files
 
@@ -170,6 +170,7 @@ Every layout is drawn in the game, under **Settings > Controls**.
 | **Wii** | Wii Remote + Nunchuk (point to look around, or Layouts 2 and 3: the stick looks and the D-pad walks; click in menus and type), Classic Controller, or GameCube pad |
 | **Nintendo 3DS** | Buttons, with the stylus (or a C-stick or Circle Pad Pro) as the camera; four layouts |
 | **GameCube** | GameCube pad (hold **Z** and press **Start** for Select) |
+| **Xbox** | Xbox controller in any port, three layouts |
 
 <details>
 <summary><b>Using a DualShock 3 or Sixaxis on the PSP Go</b></summary>
