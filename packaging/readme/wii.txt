@@ -1,6 +1,6 @@
-MINECRAFT: OLD-GEN EDITION - WII        *** WORK IN PROGRESS ***
+MINECRAFT: OLD-GEN EDITION - WII
 
-So far this build has only been tested in the Dolphin emulator.
+This build has been played on real consoles.
 
 1. Copy the apps folder onto the SD card. You should end up with:
        apps/mcwii/boot.dol

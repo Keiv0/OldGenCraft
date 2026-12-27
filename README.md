@@ -51,14 +51,13 @@ And since a lot of us have an old phone in a drawer as well, it now runs on **An
 | **PlayStation 2** | ✅ Playable | USB, MX4SIO, MMCE or hard drive, and PCSX2 |
 | **Android** | ✅ Playable | Android 2.0 and newer, ARM and x86, by touch or with a gamepad |
 | **PC (Linux)** | ✅ Playable | Any machine with OpenGL 2.1 |
-| **Wii** | 🚧 Work in progress | Only tested in Dolphin so far |
-| **GameCube** | 🚧 Work in progress | Only tested in Dolphin so far |
-| **Nintendo 3DS** | 🚧 Work in progress | Made for the first 3DS and 2DS, not just the New ones. Played on a real old 3DS |
+| **Wii** | ✅ Playable | Played on real consoles |
+| **GameCube** | 🚧 Work in progress | Runs on a real GameCube, but not tested much yet |
+| **Nintendo 3DS** | ✅ Playable | Made for the first 3DS and 2DS, not just the New ones. Played on real consoles |
 
 > [!WARNING]
-> **The Wii, GameCube and 3DS builds are still a work in progress.** The 3DS one has been played on a
-> real old 3DS; nobody has confirmed the other two on a console yet. Expect bugs, and if you try one,
-> [tell us how it went](https://github.com/Pencea-Flavius/OldGenCraft/issues).
+> **The GameCube build is still a work in progress.** It runs on a real console, but few people have
+> played it so far. Expect bugs, and if you try it, please [tell us how it went](#reporting-a-bug).
 
 ## What you can do in it
 
@@ -127,8 +126,8 @@ Every zip has a `README.txt` with the same steps.
 | **PCSX2** | Turn on *Enable Host Filesystem*, then start `mcps2.elf`. |
 | **Android** | Open the `.apk` on the phone and allow the installation. Say yes when it asks for storage, that is where your worlds go. |
 | **PC (Linux)** | Install SDL2, libmpg123 and libpng, then run `play.sh`. |
-| **Wii** 🚧 | Copy the `apps` folder onto the SD card, then start the game from the Homebrew Channel. |
-| **Nintendo 3DS** 🚧 | Install the `.cia` with FBI and start the game from the HOME menu. Or copy the `3ds` folder from the zip onto the SD card and use the Homebrew Launcher. For sound, dump the DSP firmware once from Luma3DS's Rosalina menu. |
+| **Wii** | Copy the `apps` folder onto the SD card, then start the game from the Homebrew Channel. |
+| **Nintendo 3DS** | Install the `.cia` with FBI and start the game from the HOME menu. Or copy the `3ds` folder from the zip onto the SD card and use the Homebrew Launcher. For sound, dump the DSP firmware once from Luma3DS's Rosalina menu. |
 | **GameCube** 🚧 | Start the `.iso` from Dolphin, Swiss or a drive replacement. |
 
 > [!IMPORTANT]
@@ -174,7 +173,7 @@ account or a password; it only checks that Minecraft is installed on your comput
 | **Android** | `games/com.mcoldgen/` on the phone's storage |
 | **PC (Linux)** | Next to the game |
 | **Nintendo 3DS** | `3ds/mcoldgen/` on the SD card, for the `.cia` as well |
-| **Wii** 🚧 | `apps/mcwii/` on the SD card, next to `boot.dol` |
+| **Wii** | `apps/mcwii/` on the SD card, next to `boot.dol` |
 | **GameCube** 🚧 | Nowhere: the program makes `Minecraft-Old-Gen-Edition.iso`, which has everything in it |
 
 If you build the GameCube version yourself, choose GameCube in the program and then run
@@ -279,9 +278,9 @@ you build will ask for them.
 | PlayStation 2 | [PS2DEV](https://github.com/ps2dev/ps2dev) | `make -f Makefile.ps2` | `build/ps2/mcps2.elf` |
 | Android | [SDK](https://developer.android.com/studio) 35, NDK r10e, r16b and r27c, JDK 17 | `make -f Makefile.android` | `build/android/mcoldgen.apk` |
 | PC (Linux) | g++, SDL2, libmpg123, libpng | `make -f Makefile.pc` | `build/pc/mcpsp` |
-| Wii 🚧 | [devkitPPC](https://devkitpro.org/) | `make -f Makefile.wii` | `build/wii/mcwii.dol` |
+| Wii | [devkitPPC](https://devkitpro.org/) | `make -f Makefile.wii` | `build/wii/mcwii.dol` |
 | GameCube 🚧 | [devkitPPC](https://devkitpro.org/) | `make -f Makefile.gc` | `build/gc/mcgc.dol` |
-| Nintendo 3DS 🚧 | [devkitARM](https://devkitpro.org/), 3ds-libpng | `make -f Makefile.3ds` | `build/3ds/mcoldgen.3dsx` |
+| Nintendo 3DS | [devkitARM](https://devkitpro.org/), 3ds-libpng | `make -f Makefile.3ds` | `build/3ds/mcoldgen.3dsx` |
 
 `packaging/package.sh VERSION psp` then makes the same file as on the releases page, in `dist/`.
 
