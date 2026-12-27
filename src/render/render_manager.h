@@ -185,6 +185,9 @@ public:
     unsigned int FrameId();
 
     void UiSpare(int* x, int* y);
+#if defined(PLATFORM_TV)
+    void UiScale(float k);
+#endif
     void UiShift(int dx, int dy);
 
     void UiFill(bool on);

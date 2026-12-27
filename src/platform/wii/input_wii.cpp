@@ -3,6 +3,7 @@
 #include <gccore.h>
 #if defined(REMOTE_POINTER)
 #include <wiiuse/wpad.h>
+#include "client/gui/ui_large.h"
 #include "platform/menu_pointer.h"
 #include "platform/sys.h"
 #include "render/render_manager.h"
@@ -162,6 +163,7 @@ bool inputPcPointer(float* x, float* y) {
     const bool on = g_wiiPad >= 2 && s_seen && !s_keys;
     *x = on ? s_mx : -1000.0f;
     *y = on ? s_my : -1000.0f;
+    if (on && g_uiBig) { *x = 240 + (*x - 240) / 2; *y = 136 + (*y - 136) / 2; }
     return on;
 }
 bool inputPointerShown(float* x, float* y, bool* playing) {

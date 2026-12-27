@@ -14,6 +14,7 @@
 #include <sys/stat.h>
 #include "platform/input.h"
 #if defined(REMOTE_POINTER)
+#include "client/gui/ui_large.h"
 #include "client/gui/screens/lce/lce_widgets.h"
 #endif
 #include <cstring>
@@ -692,6 +693,7 @@ int main(int argc, char* argv[]) {
     int fpsFrames = 0;
 
     while (!g_exitRequested) {
+        guiLargeUpdate();
 
         if (g_powerResumed) {
             g_powerResumed = 0;
@@ -1005,7 +1007,7 @@ int main(int argc, char* argv[]) {
 
             profBegin(PROF_XOVER);
             if (!g_photoPending) {
-                if (Screen* over = overlayScreen()) { over->render(s); }
+                if (Screen* over = overlayScreen()) { guiLargeUpdate(); guiLargeDraw(true); over->render(s); guiLargeDraw(false); }
 #if defined(PLATFORM_3DS)
                 else ctrGameBottom(s);
 #endif
@@ -1016,7 +1018,9 @@ int main(int argc, char* argv[]) {
             gameHintsDraw(s);
             profEnd(PROF_XTIPS);
             profBegin(PROF_XPOPUP);
+            guiLargeDraw(true);
             hintsDraw(s);
+            guiLargeDraw(false);
             profEnd(PROF_XPOPUP);
             profBegin(PROF_XTOAST);
 #if defined(PLATFORM_3DS)

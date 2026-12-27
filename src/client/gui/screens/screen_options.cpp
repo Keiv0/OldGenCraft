@@ -54,6 +54,8 @@ static const OptionRowDef g_optionRows[OPT_CATEGORIES][OPT_MAX_ROWS] = {
 
 #if defined(PLATFORM_ANDROID)
         { "Interface", "HUD Size",  {"1", "2", "3", 0}, 3, 1 },
+#elif defined(PLATFORM_TV)
+        { "Interface", "HUD Size",  {"1", "2", "3", 0}, 3, 2 },
 #else
         { "Interface", "HUD Size",  {"1", "2", "3", 0}, 3, 0 },
 #endif
@@ -75,6 +77,8 @@ static const OptionRowDef g_optionRows[OPT_CATEGORIES][OPT_MAX_ROWS] = {
 #if defined(PLATFORM_ANDROID)
         { 0,           "Pocket HUD",            {"Off", "On", 0, 0}, 2, 0 },
         { 0,           "GUI Size",              {0, 0, 0, 0}, 11, 0, true, 0, 10 },
+#elif defined(PLATFORM_TV)
+        { 0,           "GUI Size",              {"Normal", "Large", 0, 0}, 2, 1 },
 #endif
     },
     {
@@ -187,9 +191,9 @@ static const OptionRowDef g_optionRows[OPT_CATEGORIES][OPT_MAX_ROWS] = {
 };
 
 #if defined(PLATFORM_PS2)
-static const int g_optionRowCount[OPT_CATEGORIES] = { 15, 5, 14, 9 };
+static const int g_optionRowCount[OPT_CATEGORIES] = { 16, 5, 14, 9 };
 #elif defined(PLATFORM_WII)
-static const int g_optionRowCount[OPT_CATEGORIES] = { 15, 5, 15, 9 };
+static const int g_optionRowCount[OPT_CATEGORIES] = { 16, 5, 15, 9 };
 #elif defined(PLATFORM_ANDROID)
 static const int g_optionRowCount[OPT_CATEGORIES] = { 17, 11, 12, 9 };
 #elif defined(PLATFORM_3DS)
@@ -389,6 +393,10 @@ static void optionsApply() {
     g_showFps     = g_optionValueIdx[CAT_GAME][ROW_SHOWFPS];
     g_showCoords  = g_optionValueIdx[CAT_GAME][ROW_SHOWCOORDS];
     g_hudStyle    = g_optionValueIdx[CAT_GAME][ROW_HUDSTYLE];
+#if defined(PLATFORM_TV)
+    extern bool g_guiLarge;
+    g_guiLarge = g_optionValueIdx[CAT_GAME][15] != 0;
+#endif
 #if defined(PLATFORM_ANDROID)
     extern int g_pocketHud;
     g_pocketHud = g_optionValueIdx[CAT_GAME][15];

@@ -61,8 +61,9 @@ float s_aspectK = (480.0f / 272.0f) / (4.0f / 3.0f);
 int s_uiShift[2] = { 0, 0 };
 bool s_uiFill = false;
 
-inline float uiX(float x) { return VX0 + s_uiShift[0] + x; }
-inline float uiY(float y) { return VY0 + s_uiShift[1] + y; }
+float s_uiK = 1;
+inline float uiX(float x) { return (FBW - SW * s_uiK) * 0.5f + (s_uiShift[0] + x) * s_uiK; }
+inline float uiY(float y) { return (FBH - SH * s_uiK) * 0.5f + (s_uiShift[1] + y) * s_uiK; }
 bool s_uiSpace = true;
 
 int FB_PAGES = 70;
@@ -1910,7 +1911,7 @@ bool vuDrawGen(Renderer::ePrimitiveType prim, int count, const void* data, Rende
     memset(c, 0, VU_CONST_QW * 16);
     memcpy(c, mvp, 16 * sizeof(float));
     if (ortho) {
-        c[16] = 0.5f * SW; c[17] = -0.5f * SH;
+        c[16] = 0.5f * SW * s_uiK; c[17] = -0.5f * SH * s_uiK;
         c[20] = uiX(0.5f * SW) + OFS_X - 0.5f; c[21] = uiY(0.5f * SH) + OFS_Y - 0.5f;
     } else {
         c[16] = 0.5f * s_aspectK * FBW; c[17] = -0.5f * FBH;
@@ -2268,6 +2269,7 @@ bool Renderer::StartFrame(unsigned int clearAbgr) {
     if (s_wideWanted != s_wide || s_progWanted != s_prog) setLayout(s_wideWanted, s_progWanted);
     s_uiShift[0] = s_uiShift[1] = 0;
     s_uiFill = false;
+    s_uiK = 1;
     if (s_groupBoxes.size() > 384)
         for (auto it = s_groupBoxes.begin(); it != s_groupBoxes.end();)
             it = s_frameId - it->second.used > 120 ? s_groupBoxes.erase(it) : std::next(it);
@@ -2674,6 +2676,7 @@ void* Renderer::FrameAlloc(int bytes) { return arenaAlloc(bytes); }
 void* Renderer::FrameAllocPriority(int bytes) { return arenaAlloc(bytes); }
 void* Renderer::ListAlloc(int bytes) { return arenaAlloc(bytes); }
 unsigned int Renderer::FrameId() { return s_frameId; }
-void Renderer::UiSpare(int* x, int* y) { *x = VX0; *y = VY0; }
+void Renderer::UiSpare(int* x, int* y) { *x = (int)((FBW / s_uiK - SW) / 2); *y = (int)((FBH / s_uiK - SH) / 2); }
+void Renderer::UiScale(float k) { s_uiK = k; }
 void Renderer::UiShift(int dx, int dy) { s_uiShift[0] = dx; s_uiShift[1] = dy; }
 void Renderer::UiFill(bool on) { s_uiFill = on; }

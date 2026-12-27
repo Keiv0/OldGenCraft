@@ -101,6 +101,8 @@ const Row kRows[] = {
     { LCE_SET_UI,       "Block Outline",         "Block Outline" },
 #if defined(PLATFORM_ANDROID)
     { LCE_SET_UI,       "Pocket HUD",            "Pocket HUD" },
+#endif
+#if defined(PLATFORM_ANDROID) || defined(PLATFORM_TV)
     { LCE_SET_UI,       "GUI Size",              "GUI Size" },
 #endif
 #if !defined(PLATFORM_3DS)

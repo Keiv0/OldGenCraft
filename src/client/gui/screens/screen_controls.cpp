@@ -59,6 +59,18 @@ const unsigned int kPhys[CONTROL_SCHEMES][CA_COUNT] = {
       BTN_SQUARE, LOOK_RIGHT, BTN_TRIANGLE, LOOK_DOWN,
       0, 0, 0, 0 },
 
+#if defined(PLATFORM_3DS)
+
+    { BTN_LTRIGGER, BTN_RTRIGGER, BTN_CROSS, BTN_DOWN, 0,
+      BTN_LEFT, BTN_RIGHT,
+      0, 0, 0, 0,
+      BTN_CIRCLE, BTN_TRIANGLE, BTN_SQUARE, BTN_UP },
+
+    { BTN_RTRIGGER, BTN_LTRIGGER, BTN_UP, BTN_DOWN, 0,
+      BTN_LEFT, BTN_RIGHT,
+      0, 0, 0, 0,
+      BTN_CIRCLE, BTN_TRIANGLE, BTN_SQUARE, BTN_CROSS },
+#else
     { BTN_LTRIGGER, BTN_RTRIGGER, BTN_UP, BTN_DOWN, BTN_START,
       BTN_LEFT, BTN_RIGHT,
       BTN_SQUARE, LOOK_RIGHT, BTN_TRIANGLE, LOOK_DOWN,
@@ -68,6 +80,7 @@ const unsigned int kPhys[CONTROL_SCHEMES][CA_COUNT] = {
       BTN_LTRIGGER, BTN_RTRIGGER,
       BTN_LEFT, BTN_RIGHT, BTN_UP, BTN_DOWN,
       0, 0, 0, 0 },
+#endif
 
     { BTN_LTRIGGER, BTN_RTRIGGER, BTN_CROSS, BTN_R3, 0,
       BTN_L1, BTN_R1,
@@ -97,7 +110,11 @@ namespace {
 
 bool zHotbar(int scheme) { return kPhys[scheme][CA_PREV] == BTN_LEFT; }
 #endif
+#if defined(PLATFORM_3DS)
+const bool kComboInv[CONTROL_SCHEMES] = { true };
+#else
 const bool kComboInv[CONTROL_SCHEMES] = { true, true, true, false, false, false, false };
+#endif
 
 bool s_haveController = false;
 
@@ -139,7 +156,7 @@ int artKey(int layout) {
     (void)layout;
     return ART_KEY_WII + (g_wiiPad > 2 ? 2 : g_wiiPad);
 #endif
-    if (layout == SCHEME_VITA) return ART_KEY_VITA;
+    if (controlSchemeIsStylus(layout)) return ART_KEY_VITA;
     if (controlSchemeIsPad(layout)) return ART_KEY_DS3;
     return g_pspIsGo ? ART_KEY_GO : ART_KEY_PSP;
 }
@@ -483,7 +500,7 @@ int collectLeads(int scheme, const ArtAnchors& a, Lead* out, int max) {
         out[n].box = a.ps[i].box; out[n].bx = out[n].by = -1.0f; n++;
     }
 
-    if (g_southpaw && southpawApplies()) {
+    if (controlSchemeSwapped(scheme)) {
         Lead* look = 0; Lead* move = 0;
         for (int i = 0; i < n; i++) {
             if (!strcmp(out[i].text, "Look")) look = &out[i];
@@ -759,19 +776,27 @@ bool controlsPageEditing() { return s_editing; }
 bool controlsPageEditing() { return false; }
 #endif
 
-bool fineAimApplies() {
-    int scheme = controlSchemeActive();
+bool fineAimApplies(int scheme) {
     return kPhys[scheme][CA_LOOK_L] != 0 && !g_southpaw;
 }
 
-bool southpawApplies() {
+bool southpawApplies(int scheme) {
 #if defined(PLATFORM_3DS)
-    return g_ctrStick2 || controlSchemeActive() != SCHEME_VITA;
+    return scheme == 0;
 #elif defined(PLATFORM_WII)
+    (void)scheme;
     return g_wiiPad < 2;
 #else
+    (void)scheme;
     return true;
 #endif
+}
+
+bool controlSchemeSwapped(int scheme) {
+#if defined(PLATFORM_3DS)
+    if (scheme == SCHEME_LEFTY) return true;
+#endif
+    return g_southpaw && southpawApplies(scheme);
 }
 
 bool controlSchemeIsPadLayout() {
@@ -795,7 +820,7 @@ bool controlSchemeSelectable(int scheme) {
 #else
     if (scheme == SCHEME_PAD2 || scheme == SCHEME_PAD3) return false;
 #if defined(PLATFORM_3DS)
-    return scheme < SCHEME_DS3 || scheme == SCHEME_VITA;
+    return controlSchemeIsStylus(scheme) || scheme == 0;
 #endif
     return scheme < SCHEME_DS3 || g_pspIsGo || g_onEmulator || (scheme == SCHEME_VITA && s_haveController);
 #endif
@@ -817,6 +842,15 @@ unsigned int menuFaceSwap(unsigned int buttons) {
     return buttons;
 }
 
+static bool checkShown(int sel) {
+#if defined(PLATFORM_3DS)
+    return sel == SEL_INVERT || (sel == SEL_SOUTHPAW ? southpawApplies(s_nav) : fineAimApplies(s_nav));
+#else
+    (void)sel;
+    return true;
+#endif
+}
+
 void controlsPageRender(MenuState& s) {
 #if defined(PLATFORM_ANDROID)
     if (g_touchEdit) { touchEditorRender(s); return; }
@@ -834,7 +868,15 @@ void controlsPageRender(MenuState& s) {
     const int shown = controlSchemeListed(&listed);
     int curPos = 0;
     for (int i = 0; i < shown; i++) if (listed[i] == g_controlScheme) curPos = i;
+#if defined(PLATFORM_3DS)
+    static const char* const kOld[] = { "Stylus", "Buttons", "Left-Handed", "Stylus, Buttons on the Left" };
+    static const char* const kNew[] = { "C-Stick", "Buttons", "Left-Handed", "C-Stick, Buttons on the Left" };
+    const char* const* const kWho = g_new3ds ? kNew : kOld;
+    for (int i = 0; i < shown; i++) if (listed[i] == s_nav) curPos = i;
+    snprintf(caption, sizeof(caption), "Layout %d : %s", curPos + 1, kWho[curPos]);
+#else
     snprintf(caption, sizeof(caption), "Current Controls : Layout %d", curPos + 1);
+#endif
     float cw = fontTextWidth(&s.font, caption) * CTL_TEXT;
     (void)cw;
     lceTextFlatCentered(panelCx * UI_SCALE, CTL_CAPTION_Y * UI_SCALE, caption,
@@ -880,15 +922,17 @@ void controlsPageRender(MenuState& s) {
         const char* labels[3] = { "Invert Look", "Southpaw", "Fine Aim" };
         const bool  values[3] = { g_invertY != 0, g_southpaw != 0, g_fineAim != 0 };
         const int   sels[3]   = { SEL_INVERT, SEL_SOUTHPAW, SEL_FINEAIM };
-        const bool  usable[3] = { true, southpawApplies(), fineAimApplies() };
+        const bool  usable[3] = { true, southpawApplies(s_nav), fineAimApplies(s_nav) };
         const float gap = 6.0f;
         float w[3], total = 0.0f;
         for (int i = 0; i < CHECKS; i++) {
+            if (!checkShown(sels[i])) continue;
             w[i] = CTL_SW_W + CTL_CHECK_GAP + fontTextWidth(&s.font, labels[i]) * CTL_TEXT / UI_SCALE;
             total += w[i] + (i ? gap : 0.0f);
         }
         float gx = panelCx - total * 0.5f;
         for (int i = 0; i < CHECKS; i++) {
+            if (!checkShown(sels[i])) continue;
             const bool on   = s_sel == sels[i];
             lceTickbox(gx * UI_SCALE, CTL_CHECK_Y * UI_SCALE, values[i], on);
 #if defined(MENU_POINTER)
@@ -994,13 +1038,14 @@ void controlsPageInput(MenuState& s, unsigned int pressed) {
             int i = s_sel + dir;
             if (i < SEL_INVERT) i = SEL_LAST;
             if (i > SEL_LAST)   i = SEL_INVERT;
+            while (!checkShown(i)) i = i + dir > SEL_LAST ? SEL_INVERT : i + dir;
             s_sel = i;
             return;
         }
         if (pressed & BTN_CROSS) {
             if (s_sel == SEL_INVERT)        optionsSetInvertLook(!g_invertY);
             else if (s_sel == SEL_SOUTHPAW) optionsSetSouthpaw(!g_southpaw);
-            else if (fineAimApplies())      optionsSetFineAim(!g_fineAim);
+            else if (fineAimApplies(s_nav))      optionsSetFineAim(!g_fineAim);
         }
         return;
     }
