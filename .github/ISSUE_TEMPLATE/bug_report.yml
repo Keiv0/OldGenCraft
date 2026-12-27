@@ -24,11 +24,13 @@ body:
         - PPSSPP
         - PlayStation 2
         - PCSX2
-        - Wii (work in progress)
+        - Wii
+        - Nintendo 3DS
         - GameCube (work in progress)
-        - Nintendo 3DS (work in progress)
+        - Xbox, the first one (work in progress)
         - Dolphin
         - Azahar
+        - xemu
         - Android
         - PC (Linux)
     validations:

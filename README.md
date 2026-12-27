@@ -57,8 +57,9 @@ And since a lot of us have an old phone in a drawer as well, it now runs on **An
 | **Nintendo 3DS** | ✅ Playable | Made for the first 3DS and 2DS, not just the New ones. Played on real consoles |
 
 > [!WARNING]
-> **The GameCube build is still a work in progress.** It runs on a real console, but few people have
-> played it so far. Expect bugs, and if you try it, please [tell us how it went](#reporting-a-bug).
+> **The GameCube and Xbox builds are still a work in progress.** Few people have played the GameCube one,
+> and nobody has tried the Xbox one on a real console yet. Expect bugs, and if you try them, please
+> [tell us how it went](#reporting-a-bug).
 
 ## What you can do in it
 
