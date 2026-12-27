@@ -317,6 +317,7 @@ static inline unsigned char rotFaceMask(unsigned char id) { return Tile::tiles[i
 
 extern unsigned int g_brightColor[16];
 extern float g_brightRamp[16];
+extern float g_gameRamp[16];
 
 #define BRIGHT_GAMMA_MAX 1.0f
 extern float g_brightGamma;

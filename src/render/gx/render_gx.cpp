@@ -856,6 +856,17 @@ void renderGxFacing(const ChunkFacing* f) { s_facing = f; }
 void renderGxTexelsWritten(const void* px, int x, int y, int w, int h) {
     if (!px) return;
     for (GxTex& t : s_texCache) {
+
+        if (px == t.src.px[0] && gxFormat(t.src.fmt) == GX_TF_RGBA8) {
+            static unsigned int count = 0;
+            count++;
+            const int step = levelBytes(t.src.w[0], t.src.h[0], GX_TF_RGBA8) / 1024 * 8;
+            for (int i = 0; i < 8 && step >= 8; i++) {
+                unsigned char& red = t.data[i / 4 * step + i % 4 * 2 + 1];
+                red = (red & ~1) | (count >> i & 1);
+            }
+            if (step >= 8) { DCStoreRange(t.data, 32); DCStoreRange(t.data + (step & ~31), 32); }
+        }
         unsigned char* d = t.data;
         for (int l = 0; l <= t.src.levels; l++) {
             if (t.src.px[l] == px && !(t.dirty && t.y0[l] < t.y1[l])) {

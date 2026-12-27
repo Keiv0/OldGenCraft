@@ -605,6 +605,12 @@ int main(int argc, char* argv[]) {
         const float introEnd    = introDarkAt + INTRO_FADE_OUT;
         Texture mojangSplash;
         if (loadTex(&mojangSplash, kIntroLogos[li])) {
+#if defined(PLATFORM_WII)
+
+            const int under = mojangSplash.realH + 4, rowBytes = mojangSplash.texW * 4;
+            if (under < mojangSplash.texH)
+                memset((unsigned char*)mojangSplash.data + under * rowBytes, li + 1, (mojangSplash.texH - under) * rowBytes);
+#endif
             const float startTime = nowSeconds();
             while (!g_exitRequested) {
                 const float t = nowSeconds() - startTime;
