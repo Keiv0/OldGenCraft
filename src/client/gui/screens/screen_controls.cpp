@@ -371,8 +371,27 @@ Pseudo kPseudoRemote[] = {
     { "Move", 37.5f, 3.5f, 0.0f }, { "Look", 90.5f, 1.5f, 0.0f },
     { "Pause", 90.5f, 30.5f, 0.0f }, { "Game Info", 90.5f, 49.5f, 0.0f },
 };
+
+Anchor kAnchorsStickR[] = {
+    { BTN_LTRIGGER, 47.5f, 21.5f }, { BTN_RTRIGGER, 100.5f, 17.5f },
+    { BTN_CROSS,    50.5f, 15.5f }, { BTN_R3,      90.5f, 19.5f },
+    { BTN_L1,       83.5f, 30.5f }, { BTN_R1,      97.5f, 30.5f },
+    { BTN_TRIANGLE, 90.5f, 49.5f }, { BTN_SQUARE,  90.5f, 55.5f },
+};
+Anchor kAnchorsStickL[] = {
+    { BTN_RTRIGGER, 47.5f, 21.5f }, { BTN_LTRIGGER, 100.5f, 17.5f },
+    { BTN_CROSS,    50.5f, 15.5f }, { BTN_R3,      90.5f, 19.5f },
+    { BTN_L1,       83.5f, 30.5f }, { BTN_R1,      97.5f, 30.5f },
+    { BTN_TRIANGLE, 90.5f, 49.5f }, { BTN_SQUARE,  90.5f, 55.5f },
+};
+Pseudo kPseudoStick[] = {
+    { "Look", 37.5f, 3.5f, 0.0f }, { "Move", 90.5f, 9.5f, 0.0f }, { "Pause", 90.5f, 30.5f, 0.0f },
+};
 #endif
 
+#if defined(SCHEME_STICK)
+extern int s_nav;
+#endif
 struct ArtAnchors {
     Anchor* an; int anCount;
     Pseudo* ps; int psCount;
@@ -384,6 +403,10 @@ ArtAnchors anchorsForArt(int artKey) {
                                         { kAnchorsRemote, 10, kPseudoRemote, 4 } };
     static_assert(sizeof kAnchorsCube == 10 * sizeof(Anchor) && sizeof kAnchorsClassic == sizeof kAnchorsCube &&
                   sizeof kAnchorsRemote == sizeof kAnchorsCube, "the counts above");
+    static const ArtAnchors kRemote[2] = { { kAnchorsStickR, 8, kPseudoStick, 3 }, { kAnchorsStickL, 8, kPseudoStick, 3 } };
+#if defined(SCHEME_STICK)
+    if (artKey == ART_KEY_WII + 2 && s_nav >= SCHEME_STICK) return kRemote[s_nav - SCHEME_STICK];
+#endif
     if (artKey >= ART_KEY_WII) return kWii[artKey - ART_KEY_WII];
 #endif
 #if defined(PLATFORM_3DS)
@@ -452,6 +475,9 @@ const float CTL_ART_W = 200.0f;
 const float CTL_ART_H = 66.0f;
 
 int collectLeads(int scheme, const ArtAnchors& a, Lead* out, int max) {
+#if defined(SCHEME_STICK)
+    if (scheme >= CONTROL_SCHEMES || g_wiiPad >= 2) scheme = SCHEME_DS3;
+#endif
     int n = 0;
     int count[CA_COUNT + 4];
     for (int act = 0; act < CA_COUNT && n < max; act++) {
@@ -742,7 +768,11 @@ int controlSchemeListed(const int** list) {
 #if defined(PLATFORM_ANDROID)
     static const int kList[] = { SCHEME_DS3, SCHEME_PAD2, SCHEME_PAD3, SCHEME_VITA };
 #else
+#if defined(SCHEME_STICK)
+    static const int kList[] = { SCHEME_DS3, SCHEME_STICK, SCHEME_STICK_L, SCHEME_PAD2, SCHEME_PAD3 };
+#else
     static const int kList[] = { SCHEME_DS3, SCHEME_PAD2, SCHEME_PAD3 };
+#endif
 #endif
 #elif defined(PLATFORM_3DS)
     static const int kList[] = { SCHEME_VITA, 0, 1, 2 };
@@ -764,6 +794,9 @@ int controlSchemeActive() {
 #endif
 #if defined(PLATFORM_PC) || defined(PLATFORM_TV)
 
+#if defined(SCHEME_STICK)
+    if (g_wiiPad >= 2) return SCHEME_DS3;
+#endif
     return controlSchemeIsPad(g_controlScheme) ? g_controlScheme : SCHEME_DS3;
 #else
     return controlSchemeAvailable(g_controlScheme) ? g_controlScheme : 0;
@@ -777,7 +810,7 @@ bool controlsPageEditing() { return false; }
 #endif
 
 bool fineAimApplies(int scheme) {
-    return kPhys[scheme][CA_LOOK_L] != 0 && !g_southpaw;
+    return scheme < CONTROL_SCHEMES && kPhys[scheme][CA_LOOK_L] != 0 && !g_southpaw;
 }
 
 bool southpawApplies(int scheme) {
@@ -811,6 +844,9 @@ unsigned int controlSchemeMenuAlias(unsigned int buttons) {
 }
 
 bool controlSchemeSelectable(int scheme) {
+#if defined(SCHEME_STICK)
+    if (scheme >= SCHEME_STICK) return true;
+#endif
 #if defined(PLATFORM_PC) || defined(PLATFORM_TV)
     return controlSchemeIsPad(scheme)
 #if defined(PLATFORM_ANDROID)
@@ -868,6 +904,9 @@ void controlsPageRender(MenuState& s) {
     const int shown = controlSchemeListed(&listed);
     int curPos = 0;
     for (int i = 0; i < shown; i++) if (listed[i] == g_controlScheme) curPos = i;
+#if defined(SCHEME_STICK)
+    for (int i = 0; i < shown; i++) if (listed[i] == s_nav) curPos = i;
+#endif
 #if defined(PLATFORM_3DS)
     static const char* const kOld[] = { "Stylus", "Buttons", "Left-Handed", "Stylus, Buttons on the Left" };
     static const char* const kNew[] = { "C-Stick", "Buttons", "Left-Handed", "C-Stick, Buttons on the Left" };
@@ -876,6 +915,12 @@ void controlsPageRender(MenuState& s) {
     snprintf(caption, sizeof(caption), "Layout %d : %s", curPos + 1, kWho[curPos]);
 #else
     snprintf(caption, sizeof(caption), "Current Controls : Layout %d", curPos + 1);
+#if defined(SCHEME_STICK)
+    if (s_nav >= SCHEME_STICK)
+        snprintf(caption, sizeof(caption), s_nav == SCHEME_STICK_L ? "Layout 3 : Stick Looks, Z Breaks" : "Layout 2 : Stick Looks, B Breaks");
+    else if (s_nav != SCHEME_DS3)
+        snprintf(caption, sizeof(caption), "Layout %d : Classic or GameCube Controller", curPos + 1);
+#endif
 #endif
     float cw = fontTextWidth(&s.font, caption) * CTL_TEXT;
     (void)cw;
@@ -949,6 +994,11 @@ void controlsPageRender(MenuState& s) {
             gx += w[i] + gap;
         }
     }
+
+#if defined(SCHEME_STICK)
+    if (g_wiiPad >= 2 && s_nav >= SCHEME_STICK)
+        lceTextFlatCentered(panelCx * UI_SCALE, 258.0f, "Hold C:  1 Drop   2 Camera Mode   HOME Game Info", LCE_TEXT_COL, CTL_TEXT);
+#endif
 
     artEnsure(s_nav);
     if (s_artHave) {

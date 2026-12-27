@@ -10,6 +10,8 @@ This build has been played on real consoles.
 Controllers: Wii Remote + Nunchuk, Classic Controller (Pro) or GameCube pad.
 Wii Remote: point to look around, A jump, B break, Z place, C sneak,
 - inventory, + crafting, HOME pause. In menus point and press A.
+Rather have the camera on the stick? Settings > Controls, Layout 2 or 3:
+the stick looks, the D-pad walks, and the page shows every button.
 
 Dolphin: turn on the SD card and its folder sync, put the folder on it, open
 boot.dol. Set Texture Cache Accuracy to Safe and turn off "Skip EFB Access from

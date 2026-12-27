@@ -19,6 +19,11 @@ static inline bool controlSchemeIsStylus(int s) { return s == SCHEME_VITA || s =
 #else
 static inline bool controlSchemeIsStylus(int s) { return s == SCHEME_VITA; }
 #endif
+#if defined(PLATFORM_WII) && !defined(PLATFORM_GC)
+
+#define SCHEME_STICK    7
+#define SCHEME_STICK_L  8
+#endif
 static inline bool controlSchemeIsPad(int s) { return s == SCHEME_DS3 || s == SCHEME_PAD2 || s == SCHEME_PAD3; }
 
 int controlSchemeListed(const int** list);

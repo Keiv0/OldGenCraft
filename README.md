@@ -195,7 +195,7 @@ Every layout is drawn in the game, under **Settings > Controls**.
 | **PlayStation 2** | DualShock 2, three layouts |
 | **Android** | Touch, a gamepad, or the Xperia Play's own buttons |
 | **PC** | Keyboard and mouse as in Java Edition, or a gamepad |
-| **Wii** | Wii Remote + Nunchuk (point to look around, click in menus and type), Classic Controller, or GameCube pad |
+| **Wii** | Wii Remote + Nunchuk (point to look around, or Layouts 2 and 3: the stick looks and the D-pad walks; click in menus and type), Classic Controller, or GameCube pad |
 | **Nintendo 3DS** | Buttons, with the stylus (or a C-stick or Circle Pad Pro) as the camera; four layouts |
 | **GameCube** | GameCube pad (hold **Z** and press **Start** for Select) |
 

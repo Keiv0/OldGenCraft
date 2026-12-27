@@ -106,8 +106,13 @@ static const OptionRowDef g_optionRows[OPT_CATEGORIES][OPT_MAX_ROWS] = {
         { 0,       "Vibrate", {"Off", "On", 0, 0}, 2, 1 },
         { 0,       "Sword Block", {"Hold", "Toggle", 0, 0}, 2, 1 },
 #else
+#if defined(SCHEME_STICK)
+        { 0,       "Control Scheme", {"Layout 1", "Layout 2", "Layout 3", "Layout 4", "Layout 5"}, 5, 0,
+          false, 0, 0, true },
+#else
         { 0,       "Control Scheme", {"Layout 1", "Layout 2", "Layout 3", 0, 0}, 3, 0,
           false, 0, 0, true },
+#endif
 #endif
 #else
         { 0,       "Control Scheme", {"Layout 1", "Layout 2", "Layout 3", "Layout 4", "Layout 5"}, 5, 0,
@@ -452,6 +457,10 @@ static void optionsApply() {
         int pos = g_optionValueIdx[CAT_CONTROLS][ROW_SCHEME];
         if (pos < 0 || pos >= n) pos = 0;
         g_controlScheme = listed[pos];
+#if defined(SCHEME_STICK)
+        extern int g_wiiRemoteMap;
+        g_wiiRemoteMap = g_controlScheme >= SCHEME_STICK ? g_controlScheme - SCHEME_STICK + 1 : 0;
+#endif
     }
 
     g_analogDeadzone = g_optionValueIdx[CAT_CONTROLS][ROW_DEADZONE] * 0.05f;

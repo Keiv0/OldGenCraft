@@ -1014,7 +1014,16 @@ extern bool g_new3ds;
 #endif
 namespace {
 
+#if defined(SCHEME_STICK)
+}
+extern int g_wiiRemoteMap, g_wiiPad;
+namespace {
+bool remoteTwo() { return ::g_wiiRemoteMap && ::g_wiiPad >= 2; }
+#endif
 bool actionIcon(unsigned int logical, ButtonIcon* icon) {
+#if defined(SCHEME_STICK)
+    if (remoteTwo() && (logical == ACT_DROP || logical == BTN_SELECT)) return false;
+#endif
     ButtonHint bh;
     if (!hudHint(&bh, logical, "")) return false;
     *icon = bh.icon;
@@ -1062,6 +1071,10 @@ bool tokenIcon(char c, ButtonIcon* icon) {
 const char* tokenWord(char c);
 
 const char* buttonWord(unsigned int logical) {
+#if defined(SCHEME_STICK)
+    if (remoteTwo() && (logical == ACT_DROP || logical == BTN_UP)) return "C + 1";
+    if (remoteTwo() && logical == BTN_SELECT) return "C + HOME";
+#endif
     switch (controlSchemeButtonFor(logical)) {
     case BTN_LTRIGGER: return "L";        case BTN_RTRIGGER: return "R";
     case BTN_TRIANGLE: return "Triangle"; case BTN_CIRCLE:   return "Circle";

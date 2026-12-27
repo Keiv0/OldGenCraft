@@ -8,6 +8,7 @@
 #if defined(PLATFORM_WII)
 extern int g_wiiPad;
 extern bool g_wiiPlaying, g_wiiNunchuk;
+extern int g_wiiRemoteMap;
 extern int g_japaneseLayout;
 #endif
 
@@ -37,13 +38,29 @@ inline ButtonIconRect buttonIconRect(ButtonIcon i, bool pressed = false) {
 #if defined(PLATFORM_WII)
 
     static_assert(BTN_ICON_COUNT == 25, "tools/mkicons_wii.py lists 25 icons");
-    int c = i;
+    int c = i, row = g_wiiPad;
     if (g_wiiPad == 0 && g_wiiPlaying) c = i == BTN_ICON_L1 ? BTN_ICON_LEFT : i == BTN_ICON_R1 ? BTN_ICON_RIGHT : i;
+    if (g_wiiPad == 2 && g_wiiRemoteMap) {
+        const bool left = g_wiiRemoteMap == 2;
+        switch (i) {
+        case BTN_ICON_CROSS:  c = BTN_ICON_R3; break;
+        case BTN_ICON_R3:     c = BTN_ICON_CROSS; break;
+        case BTN_ICON_R: case BTN_ICON_R2: c = left ? BTN_ICON_L : BTN_ICON_R; break;
+        case BTN_ICON_L: case BTN_ICON_L2: c = left ? BTN_ICON_R : BTN_ICON_L; break;
+        case BTN_ICON_L1: c = BTN_ICON_TRIANGLE; break;
+        case BTN_ICON_R1: c = BTN_ICON_SQUARE; break;
+        case BTN_ICON_TRIANGLE: c = BTN_ICON_SELECT; break;
+        case BTN_ICON_SQUARE: row = 3; c = 25; break;
+        case BTN_ICON_RSTICK: c = BTN_ICON_LSTICK; break;
+        case BTN_ICON_LSTICK: c = BTN_ICON_DPAD; break;
+        default: break;
+        }
+    }
     if (g_wiiPad == 3) {
         if (g_japaneseLayout) c = i == BTN_ICON_CROSS ? BTN_ICON_CIRCLE : i == BTN_ICON_CIRCLE ? BTN_ICON_CROSS : i;
         if (!g_wiiNunchuk) c = i == BTN_ICON_TRIANGLE ? 25 : i == BTN_ICON_SQUARE ? 26 : c;
     }
-    return ButtonIconRect{ (float)(c % 16 * 16), (float)((g_wiiPad * 4 + (pressed ? 2 : 0) + c / 16) * 16), 16.0f, 16.0f, 0.0f, 32.0f };
+    return ButtonIconRect{ (float)(c % 16 * 16), (float)((row * 4 + (pressed ? 2 : 0) + c / 16) * 16), 16.0f, 16.0f, 0.0f, 32.0f };
 #endif
 
     static const ButtonIconRect kRects[] = {
