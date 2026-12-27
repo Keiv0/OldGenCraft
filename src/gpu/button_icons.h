@@ -64,8 +64,13 @@ inline ButtonIconRect buttonIconRect(ButtonIcon i, bool pressed = false) {
 #endif
 
     static const ButtonIconRect kRects[] = {
+#if defined(PLATFORM_XBOX)
+        { 66.0f,  64.0f, 10.0f, 14.0f, 0.0f, 16.0f },
+        { 97.0f,  64.0f, 10.0f, 14.0f, 0.0f, 16.0f },
+#else
         {  0.0f,  80.0f, 29.0f, 13.0f, 0.0f, 16.0f },
         { 32.0f,  80.0f, 29.0f, 13.0f, 0.0f, 16.0f },
+#endif
 
         { 32.0f,  64.0f, 15.0f, 15.0f,  0.0f, 0.0f },
         {  0.0f,  64.0f, 15.0f, 15.0f,  0.0f, 0.0f },
@@ -75,17 +80,31 @@ inline ButtonIconRect buttonIconRect(ButtonIcon i, bool pressed = false) {
         { 16.0f,   0.0f, 15.0f, 15.0f, 0.0f, 16.0f },
         {  0.0f,  32.0f, 15.0f, 15.0f, 0.0f, 16.0f },
         {  0.0f,   0.0f, 15.0f, 15.0f, 0.0f, 16.0f },
+#if defined(PLATFORM_XBOX)
+        { 32.0f,  32.0f, 15.0f,  9.0f, 0.0f, 16.0f },
+        { 32.0f,   0.0f, 15.0f,  9.0f, 0.0f, 16.0f },
+        { 64.0f,  96.0f, 13.0f, 13.0f, 0.0f, 16.0f },
+        { 96.0f,  96.0f, 13.0f, 13.0f, 0.0f, 16.0f },
+        { 66.0f,  64.0f, 10.0f, 14.0f, 0.0f, 16.0f },
+        { 97.0f,  64.0f, 10.0f, 14.0f, 0.0f, 16.0f },
+#else
         { 32.0f,  33.0f, 31.0f, 13.0f, 0.0f, 16.0f },
         { 32.0f,   1.0f, 31.0f, 13.0f, 0.0f, 16.0f },
         { 64.0f,  96.0f, 29.0f, 13.0f, 0.0f, 16.0f },
         { 96.0f,  96.0f, 29.0f, 13.0f, 0.0f, 16.0f },
         { 64.0f,  64.0f, 29.0f, 15.0f, 0.0f, 16.0f },
         { 96.0f,  64.0f, 29.0f, 15.0f, 0.0f, 16.0f },
+#endif
         { 98.0f,  33.0f, 13.0f, 15.0f,  0.0f, 0.0f },
         { 114.0f, 33.0f, 13.0f, 15.0f,  0.0f, 0.0f },
 
+#if defined(PLATFORM_XBOX)
+        { 32.0f,  32.0f, 15.0f,  9.0f, 0.0f, 16.0f },
+        { 32.0f,   0.0f, 15.0f,  9.0f, 0.0f, 16.0f },
+#else
         {  2.0f, 116.0f, 12.0f,  8.0f, 32.0f, 0.0f },
         { 18.0f, 116.0f, 12.0f,  8.0f, 32.0f, 0.0f },
+#endif
         { 96.0f,  48.0f, 15.0f, 15.0f,  0.0f, 0.0f },
         { 82.0f,  50.0f, 13.0f, 13.0f,  0.0f, 0.0f },
         { 82.0f,  34.0f, 13.0f, 13.0f,  0.0f, 0.0f },

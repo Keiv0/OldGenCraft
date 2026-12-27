@@ -1101,7 +1101,7 @@ void cloudFreeMesh(void) {
 static void overlayDraw(const Texture* tex, float u, float v, float uw, float vh, unsigned int color) {
     int sx, sy;
     g_renderer.UiSpare(&sx, &sy);
-#if defined(PLATFORM_WII)
+#if defined(PLATFORM_WII) || defined(PLATFORM_XBOX)
     extern int renderGxMargins();
     sx += renderGxMargins(); sy += renderGxMargins();
 #endif

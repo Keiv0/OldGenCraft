@@ -74,6 +74,9 @@ int g_onEmulator = 0;
 unsigned char g_padRx = 128, g_padRy = 128;
 int g_lowMemPsp  = 0;
 int g_lowMemHeap = 0;
+#if defined(PLATFORM_XBOX)
+void* renderNvPoolAlloc(unsigned int bytes);
+#endif
 static void detectLowMemPsp(void) {
     enum { MAX_BLOCKS = 64 };
     void* blocks[MAX_BLOCKS];
@@ -106,6 +109,10 @@ static void detectLowMemPsp(void) {
     const int poolMB = 3;
 #elif defined(PLATFORM_WII)
     const int poolMB = 24;
+#elif defined(PLATFORM_XBOX)
+
+    const int poolMB = 20;
+#define poolAlloc(align, bytes) renderNvPoolAlloc(bytes)
 #elif defined(PLATFORM_3DS)
     const int poolMB = (int)(__ctru_linear_heap_size >> 20) - 9;
 #define poolAlloc(align, bytes) linearMemAlign(bytes, align)
@@ -522,6 +529,8 @@ int main(int argc, char* argv[]) {
     g_btnIconsHave     = loadTexVram(&g_btnIcons, "data/images/gui/tooltips_wii.png", TEX_FMT_5551);
 #elif defined(PLATFORM_3DS)
     g_btnIconsHave     = loadTexVram(&g_btnIcons, "data/images/gui/tooltips_3ds.png", TEX_FMT_5551);
+#elif defined(PLATFORM_XBOX)
+    g_btnIconsHave     = loadTexVram(&g_btnIcons, "data/images/gui/tooltips_xbox.png", TEX_FMT_5551);
 #elif defined(PLATFORM_TV)
     g_btnIconsHave     = loadTexVram(&g_btnIcons, "data/images/gui/tooltips_ps2.png", TEX_FMT_5551);
 #else
@@ -543,6 +552,8 @@ int main(int argc, char* argv[]) {
     s.haveLogo         = loadTex16(&s.logo, "data/images/gui/title_gc.png", TEX_FMT_8888);
 #elif defined(PLATFORM_WII)
     s.haveLogo         = loadTex16(&s.logo, "data/images/gui/title_wii.png", TEX_FMT_8888);
+#elif defined(PLATFORM_XBOX)
+    s.haveLogo         = loadTex16(&s.logo, "data/images/gui/title_xbox.png", TEX_FMT_8888);
 #else
     s.haveLogo         = loadTex16(&s.logo, "data/images/gui/title_ps2.png", TEX_FMT_8888);
 #endif
@@ -1072,7 +1083,7 @@ int main(int argc, char* argv[]) {
                     g_renderer.FinishFrame();
 
                     char photoDir[64];
-#if defined(PLATFORM_WII) || defined(PLATFORM_ANDROID) || defined(PLATFORM_3DS)
+#if defined(PLATFORM_WII) || defined(PLATFORM_ANDROID) || defined(PLATFORM_3DS) || defined(PLATFORM_XBOX)
                     std::snprintf(photoDir, sizeof(photoDir), "%s", savePath("photos"));
                     mkdir(photoDir, 0777);
 #else

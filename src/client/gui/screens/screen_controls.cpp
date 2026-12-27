@@ -170,7 +170,9 @@ void artEnsure(int layout) {
     const int key = artKey(layout);
     if (s_artKey == key) return;
     artFree();
-#if defined(PLATFORM_TV)
+#if defined(PLATFORM_XBOX)
+    const char* pad = "xbox";
+#elif defined(PLATFORM_TV)
 
     const char* pad = "ds2";
 #else
@@ -204,6 +206,28 @@ struct Pseudo { const char* name; float x, y; float box; };
 
 struct Anchor { unsigned int phys; float x, y; };
 
+#if defined(PLATFORM_XBOX)
+
+Anchor kAnchorsDs3[] = {
+    { BTN_LTRIGGER, 23.0f,  4.0f },
+    { BTN_RTRIGGER, 66.0f,  4.0f },
+    { BTN_L1,       77.5f, 34.5f },
+    { BTN_R1,       71.5f, 38.5f },
+    { BTN_TRIANGLE, 69.5f, 14.5f },
+    { BTN_SQUARE,   61.5f, 21.5f },
+    { BTN_CIRCLE,   77.5f, 21.5f },
+    { BTN_CROSS,    69.5f, 28.5f },
+    { BTN_L3,       20.5f, 24.5f },
+    { BTN_R3,       56.5f, 44.5f },
+    { BTN_UP,       32.5f, 36.5f },
+};
+Pseudo kPseudoDs3[] = {
+    { "Move", 20.5f, 20.5f, 0.0f },
+    { "Look", 56.5f, 40.5f, 0.0f },
+    { "Game Info", 13.5f, 34.5f, 0.0f },
+    { "Pause",     19.5f, 38.5f, 0.0f },
+};
+#else
 Anchor kAnchorsDs3[] = {
     { BTN_LTRIGGER, 20.5f,  4.0f },
     { BTN_RTRIGGER, 68.5f,  4.0f },
@@ -224,6 +248,7 @@ Anchor kAnchorsDs3[] = {
     { "Game Info", 38.0f, 28.5f, 0.0f },
     { "Pause",     51.0f, 28.5f, 0.0f },
 };
+#endif
 
 Anchor kAnchorsPsp[] = {
     { BTN_LTRIGGER, 11.0f,  6.0f },

@@ -1075,6 +1075,14 @@ const char* buttonWord(unsigned int logical) {
     if (remoteTwo() && (logical == ACT_DROP || logical == BTN_UP)) return "C + 1";
     if (remoteTwo() && logical == BTN_SELECT) return "C + HOME";
 #endif
+#if defined(PLATFORM_XBOX)
+    switch (controlSchemeButtonFor(logical)) {
+    case BTN_TRIANGLE: return "Y"; case BTN_CIRCLE: return "B";
+    case BTN_CROSS:    return "A"; case BTN_SQUARE: return "X";
+    case BTN_SELECT:   return "Back";
+    case BTN_L1:       return "White"; case BTN_R1: return "Black";
+    }
+#endif
     switch (controlSchemeButtonFor(logical)) {
     case BTN_LTRIGGER: return "L";        case BTN_RTRIGGER: return "R";
     case BTN_TRIANGLE: return "Triangle"; case BTN_CIRCLE:   return "Circle";

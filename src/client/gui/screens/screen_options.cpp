@@ -131,6 +131,8 @@ static const OptionRowDef g_optionRows[OPT_CATEGORIES][OPT_MAX_ROWS] = {
         { "Graphics", "View Distance",   {"Tiny", "Short", "Normal"}, 3, 1 },
 #elif defined(PLATFORM_3DS)
         { "Graphics", "View Distance",   {"Tiny", "Short", "Normal", "Far", "Very Far"}, 5, 1 },
+#elif defined(PLATFORM_XBOX)
+        { "Graphics", "View Distance",   {"Tiny", "Short", "Normal", "Far", "Very Far"}, 5, 2 },
 #elif defined(PLATFORM_WII)
         { "Graphics", "View Distance",   {"Tiny", "Short", "Normal", "Far"}, 4, 2 },
 #elif !defined(PLATFORM_PS2)
@@ -171,7 +173,7 @@ static const OptionRowDef g_optionRows[OPT_CATEGORIES][OPT_MAX_ROWS] = {
 
         { 0,              "Widescreen",  {"Off", "On", 0, 0}, 2, 0 },
 #endif
-#if defined(PLATFORM_WII)
+#if defined(PLATFORM_WII) || defined(PLATFORM_XBOX)
         { 0,              "Deflicker",   {"Off", "On", 0, 0}, 2, 0 },
         { 0,              "Fit HUD to TV", {"Off", "On", 0, 0}, 2, 0 },
 #endif
@@ -197,7 +199,7 @@ static const OptionRowDef g_optionRows[OPT_CATEGORIES][OPT_MAX_ROWS] = {
 
 #if defined(PLATFORM_PS2)
 static const int g_optionRowCount[OPT_CATEGORIES] = { 16, 5, 14, 9 };
-#elif defined(PLATFORM_WII)
+#elif defined(PLATFORM_WII) || defined(PLATFORM_XBOX)
 static const int g_optionRowCount[OPT_CATEGORIES] = { 16, 5, 15, 9 };
 #elif defined(PLATFORM_ANDROID)
 static const int g_optionRowCount[OPT_CATEGORIES] = { 17, 11, 12, 9 };
@@ -246,7 +248,7 @@ extern World g_world;
 #if defined(PLATFORM_PS2)
 void renderPs2SetWidescreen(bool wide);
 void renderPs2SetProgressive(bool prog);
-#elif defined(PLATFORM_WII)
+#elif defined(PLATFORM_WII) || defined(PLATFORM_XBOX)
 void renderGxSetWidescreen(bool wide);
 bool renderGxTvIsWide();
 void renderGxSetDeflicker(bool on);
@@ -281,6 +283,11 @@ static const int   kSquareChunks[5] = { 3, 4, 6, 8, 12 };
 static const float kRenderDist[3] = { 12.0f, 16.0f, 24.0f };
 static const int   kSquareChunks[3] = { 2, 3, 4 };
 #define RENDER_DIST_RUNGS 3
+#elif defined(PLATFORM_XBOX)
+
+static const float kRenderDist[5] = { 16.0f, 24.0f, 40.0f, 56.0f, 88.0f };
+static const int   kSquareChunks[5] = { 3, 4, 6, 8, 12 };
+#define RENDER_DIST_RUNGS 5
 #elif defined(PLATFORM_WII)
 
 static const float kRenderDist[4] = { 16.0f, 24.0f, 40.0f, 56.0f };
@@ -440,7 +447,7 @@ static void optionsApply() {
 #if defined(PLATFORM_PS2)
     renderPs2SetWidescreen(g_optionValueIdx[CAT_GRAPHICS][ROW_WIDESCREEN] != 0);
     renderPs2SetProgressive(g_optionValueIdx[CAT_GRAPHICS][ROW_PROGRESSIVE] != 0);
-#elif defined(PLATFORM_WII)
+#elif defined(PLATFORM_WII) || defined(PLATFORM_XBOX)
     renderGxSetWidescreen(g_optionValueIdx[CAT_GRAPHICS][ROW_WIDESCREEN] != 0);
     renderGxSetDeflicker(g_optionValueIdx[CAT_GRAPHICS][ROW_DEFLICKER] != 0);
     renderGxSetMargins(g_optionValueIdx[CAT_GRAPHICS][ROW_FITHUD] != 0);
@@ -527,7 +534,7 @@ static void optionsSetDefaults() {
 #if defined(PLATFORM_TV) && !defined(PLATFORM_GC)
     g_optionValueIdx[CAT_GRAPHICS][ROW_LEAVES] = 2;
 #endif
-#if defined(PLATFORM_WII)
+#if defined(PLATFORM_WII) || defined(PLATFORM_XBOX)
     g_optionValueIdx[CAT_GRAPHICS][ROW_WIDESCREEN] = renderGxTvIsWide();
     g_optionValueIdx[CAT_GRAPHICS][ROW_FPSCAP30] = 1;
 #if defined(PLATFORM_GC)
