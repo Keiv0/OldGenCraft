@@ -18,8 +18,18 @@ volatile unsigned int s_tapped = 0;
 volatile int s_unread = 0;
 int s_wake = -1, s_intc = -1;
 
-int onVblank(int) { iSignalSema(s_wake); ExitHandler(); return 0; }
 void readPad(InputPad* pad);
+void freshen() {
+    if (!s_analogSet) return;
+    InputPad p;
+    readPad(&p);
+    DI();
+    s_tapped |= p.buttons & ~s_now.buttons;
+    s_now = p;
+    EI();
+}
+
+int onVblank(int) { iSignalSema(s_wake); ExitHandler(); return 0; }
 void padThread(void*) {
     for (;;) {
         WaitSema(s_wake);
@@ -90,6 +100,7 @@ void readPad(InputPad* pad) {
 
 void inputPeek(InputPad* pad) {
     if (s_wake < 0) { readPad(pad); return; }
+    freshen();
     DI();
     *pad = s_now;
     pad->buttons |= s_tapped;

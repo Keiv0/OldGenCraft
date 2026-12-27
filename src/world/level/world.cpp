@@ -104,6 +104,7 @@ bool worldAllocArrays(World* w) {
     g_skyDarkenF = 0.0f;
     w->tickNextTickList.clear();
     w->tickSet.clear();
+    worldClearTileEvents();
     w->tickC = 0;
     w->lightQueue.clear();
     lightQueuesReserve(w);
@@ -293,6 +294,7 @@ void worldFree(World* w) {
     if (w->rainHeight) { free(w->rainHeight); w->rainHeight = 0; }
     w->tickNextTickList.clear();
     w->tickSet.clear();
+    worldClearTileEvents();
     w->tickC = 0;
     w->lightQueue.clear();
 

@@ -126,7 +126,7 @@ Every zip has a `README.txt` with the same steps.
 | **PlayStation 2** | Copy `MCOLDGEN` onto the drive, then start `mcps2.elf` from a launcher such as wLaunchELF. |
 | **PCSX2** | Turn on *Enable Host Filesystem*, then start `mcps2.elf`. |
 | **Android** | Open the `.apk` on the phone and allow the installation. Say yes when it asks for storage, that is where your worlds go. |
-| **PC (Linux)** | Install SDL2, libmpg123 and libpng, then run `play.sh`. |
+| **PC (Linux)** | Install SDL2, libmpg123 and libpng, [get Minecraft's files](#minecrafts-files), then run `play.sh`. |
 | **Wii** | Copy the `apps` folder onto the SD card, then start the game from the Homebrew Channel. |
 | **Nintendo 3DS** | Install the `.cia` with FBI and start the game from the HOME menu. Or copy the `3ds` folder from the zip onto the SD card and use the Homebrew Launcher. For sound, dump the DSP firmware once from Luma3DS's Rosalina menu. |
 | **GameCube** 🚧 | Start the `.iso` from Dolphin, Swiss or a drive replacement. |
@@ -143,49 +143,18 @@ card, or to the memory card in slot A. **Back them up before you update.**
 
 ## Minecraft's files
 
-**You need your own copy of Minecraft: Java Edition.** Most of the textures and nearly all the sounds
-and music belong to Mojang, so this repository does not have them. A small program gets them for
-you, straight from Mojang's own servers, and turns them into what the game reads. It never asks for an
-account or a password; it only checks that Minecraft is installed on your computer.
+**You need your own copy of Minecraft: Java Edition.** Most of the textures, sounds and music belong to
+Mojang, so they are not in this repository.
 
-> [!NOTE]
-> The **v2.0.0** downloads were made before this and already work as they are. You need these steps if
-> you build the game yourself, and for the versions that come after v2.0.0.
+- **Consoles and Android:** the files on the [release page](https://github.com/Pencea-Flavius/OldGenCraft/releases/latest)
+  are ready to play.
+- **PC, the "Latest build" and anything you build yourself:** install Java Edition on your computer, then
+  run `python3 get_minecraft_files.pyw` (it is next to the game, and in `tools/` here) and press the
+  button. It needs `python3`, `tkinter` and `ffmpeg`. On Windows use `get_minecraft_files.exe` from the
+  [Latest build](https://github.com/Pencea-Flavius/OldGenCraft/releases/tag/latest).
 
-1. Install **Minecraft: Java Edition** from its launcher and start it once. Any version will do, and
-   Prism Launcher works too.
-2. Unpack the game (or this repository: **Code > Download ZIP**).
-3. Open the program:
-   - **Windows:** `get_minecraft_files.exe`, on the download page of every version after v2.0.0. Put it
-     in the game's folder and double-click it; there is nothing else to install. Windows may warn that
-     it does not know the program: **More info > Run anyway**.
-   - **Linux:** install `python3`, `tkinter` and `ffmpeg` from your distribution, then run
-     `python3 get_minecraft_files.pyw` (in this repository it is in `tools/`; that one works on Windows
-     too, with [Python](https://www.python.org/downloads/) and [ffmpeg](https://ffmpeg.org/download.html)).
-4. It finds Minecraft and the `data` folder by itself; if it does not, choose them with **Browse...**.
-   Choose what you play on, then press **Get textures, sounds and music**. It downloads about 105 MB and
-   takes a minute or more. The Wii, the GameCube and the Xbox have sound formats of their own, so a `data` folder
-   made for them is only for them.
-5. Copy the whole `data` folder to where your game is:
-
-| Platform | Where `data` goes |
-|---|---|
-| **PSP** | `PSP/GAME/MCOLDGEN/` on the memory stick, next to `EBOOT.PBP` |
-| **PlayStation 2** | `MCOLDGEN/`, next to `mcps2.elf` |
-| **Android** | `games/com.mcoldgen/` on the phone's storage |
-| **PC (Linux)** | Next to the game |
-| **Nintendo 3DS** | `3ds/mcoldgen/` on the SD card, for the `.cia` as well |
-| **Wii** | `apps/mcwii/` on the SD card, next to `boot.dol` |
-| **GameCube** 🚧 | Nowhere: the program makes `Minecraft-Old-Gen-Edition.iso`, which has everything in it |
-
-If you build the GameCube version yourself, choose GameCube in the program and then run
-`python3 tools/mkdisc_gc.py`: the disc is `build/gc/mcgc.iso`.
-
-Without these files the game opens on a screen that says they are missing. If you already have a `data`
-folder there, your `saves` are next to it and are not touched.
-
-Some things exist only in the old console editions, such as the menus and the tutorial world, and still
-come with the game.
+The program fills in the `data` folder, which goes next to the game: in `games/com.mcoldgen/` on Android
+and in `3ds/mcoldgen/` for the 3DS's `.cia`. For the GameCube it makes the whole disc.
 
 ## Controls
 
