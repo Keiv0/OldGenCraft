@@ -162,17 +162,10 @@ jobs:
           merge-multiple: true
       - name: Move the latest tag
         run: git tag -f latest && git push -f origin latest
-      - uses: softprops/action-gh-release@v2
-        with:
-          tag_name: latest
-          name: Latest build
-          prerelease: true
-          files: |
-            dist/*.zip
-            dist/*.cia
-            dist/*.apk
-            dist/*.exe
-          body: Built from the newest commit. For everyday play use the [latest release](https://github.com/${{ github.repository }}/releases/latest).
+      - name: Replace the files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload latest dist/*.zip dist/*.cia dist/*.apk dist/*.exe --clobber
 
   release:
     name: Release draft
