@@ -140,7 +140,8 @@ Every zip has a `README.txt` with the same steps.
 
 Keep the game and its `data` folder together. Worlds are saved in a `saves` folder next to the
 game. On Android that folder is in `games/com.mcoldgen`, on the GameCube they go to an SD
-card, or to the memory card in slot A, and on the Xbox to `E:\UDATA\4d434f47`. **Back them up before you update.**
+card (FAT32, in a GC2SD, SD2SP2 or SD Gecko), or to a memory card with at least 64 free blocks
+(a 59-block card is too small, and the storage of a FlippyDrive cannot be used), and on the Xbox to `E:\UDATA\4d434f47`. **Back them up before you update.**
 
 ## Minecraft's files
 

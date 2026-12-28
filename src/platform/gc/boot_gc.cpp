@@ -274,10 +274,42 @@ namespace {
 void (*s_onExit)() = 0;
 void onReset(u32, void*) { if (s_onExit) s_onExit(); }
 const char *s_assets = "sd:/mcgc/", *s_saves = "aram:/";
+bool s_sdBad = false;
+int s_card = GC_CARD_NONE;
+
+bool sdMount(const DISC_INTERFACE* io) {
+    if (!fatMount("sd", io, 0, 16, 8)) {
+        if (io->startup() && io->isInserted()) s_sdBad = true;
+        return false;
+    }
+    const char *const path = "sd:/mcgc/test.tmp", word[8] = "mcgc ok";
+    char back[8] = "";
+    mkdir("sd:/mcgc", 0777);
+    FILE* f = fopen(path, "wb");
+    bool ok = f && fwrite(word, 1, 8, f) == 8;
+    if (f && fclose(f) != 0) ok = false;
+    if (ok) {
+        f = fopen(path, "rb");
+        ok = f && fread(back, 1, 8, f) == 8 && memcmp(back, word, 8) == 0;
+        if (f) fclose(f);
+    }
+    if (ok) { remove(path); return true; }
+    printf("boot: an SD card that cannot be written\n");
+    fatUnmount("sd");
+    s_sdBad = true;
+    return false;
+}
 }
 const char* gcAssetBase() { return s_assets; }
 const char* gcSaveBase() { return s_saves; }
 bool gcCanSave() { return s_saves[0] != 'a'; }
+const char* gcNoSaveWhy() {
+    if (gcCanSave()) return 0;
+    if (s_card == GC_CARD_FULL)  return "The Memory Card needs 64 free blocks: this world is gone when you turn the console off.";
+    if (s_card == GC_CARD_ERROR) return "The Memory Card cannot be used: this world is gone when you turn the console off.";
+    if (s_sdBad) return "The SD card cannot be used (is it locked, or not FAT32?): this world is gone when you turn the console off.";
+    return "No Memory Card or SD card: this world is gone when you turn the console off.";
+}
 unsigned int gcSaveFree() {
     struct statvfs v;
     if (statvfs(s_saves, &v) != 0) return 0;
@@ -307,9 +339,9 @@ void platformBoot() {
     if (!aramMount(sounds + (hi - lo) + CARD_ARAM + 32)) printf("boot: no room in the ARAM for the session's chunks\n");
     bool sd = false;
     for (const DISC_INTERFACE* io : { &__io_gcsd2, &__io_gcsdb, &__io_gcsda })
-        if (!sd) sd = fatMount("sd", io, 0, 16, 8);
+        if (!sd) sd = sdMount(io);
     if (sd) s_saves = "sd:/mcgc/";
-    else if (cardMount() == GC_CARD_OK) s_saves = "card:/";
+    else if ((s_card = cardMount()) == GC_CARD_OK) s_saves = "card:/";
     if (disc) picsLoad(lo, hi);
     printf("boot: files on %s, worlds on %s\n", s_assets, s_saves);
 }
