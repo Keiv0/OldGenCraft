@@ -194,15 +194,33 @@ the right stick. The layout stays greyed out until a controller shows up.
 ## Skins and texture packs
 
 No packs come with the game. The eight default console skins are built in, and you can add
-your own packs. On Android the two folders below are `games/com.mcoldgen/skinpacks` and
-`games/com.mcoldgen/texturepacks`.
+your own packs. They go in two folders, `skinpacks` and `texturepacks`. If they are not there,
+make them:
+
+| Platform | Skin packs | Texture packs |
+|---|---|---|
+| **PSP** | `PSP/GAME/MCOLDGEN/data/skinpacks/` | `PSP/GAME/MCOLDGEN/data/texturepacks/` |
+| **PlayStation 2** | `MCOLDGEN/data/skinpacks/` | `MCOLDGEN/data/texturepacks/` |
+| **Wii** | `apps/mcwii/data/skinpacks/` | `apps/mcwii/data/texturepacks/` |
+| **Nintendo 3DS**, `.cia` and `.3dsx` | `3ds/mcoldgen/data/skinpacks/` | `3ds/mcoldgen/data/texturepacks/` |
+| **Xbox** | `MCOLDGEN/data/skinpacks/` | `MCOLDGEN/data/texturepacks/` |
+| **Android** | `games/com.mcoldgen/skinpacks/` | `games/com.mcoldgen/texturepacks/` |
+| **PC** | `data/skinpacks/`, next to the game | `data/texturepacks/`, next to the game |
+| **GameCube** | on the disc, see below | on the disc, see below |
+
+The folders are on the memory stick, SD card, USB stick or phone storage the game is on. With the
+`.cia`, the game itself is installed, but its packs still go in that folder on the SD card.
+
+The GameCube reads packs only from its disc, and the `.iso` you download has none. To add some, put
+them in `data/skinpacks/` and `data/texturepacks/` here, [build the game](#building-from-source)
+and run `python3 tools/mkdisc_gc.py`, which makes the disc.
 
 <details>
 <summary><b>Skin packs</b></summary>
 
 <br>
 
-The game reads the `.pck` skin packs of the console editions. Put them in `data/skinpacks/`,
+The game reads the `.pck` skin packs of the console editions. Put them in the `skinpacks` folder,
 one file per pack, and pick a skin under **Change Skin**.
 
 **Supported:** little- and big-endian packs, 64x32 and 64x64 skins, classic and slim
@@ -220,11 +238,11 @@ pack, replace `data/images/skins/skin.png` with your own 64x32 or 64x64 PNG.
 
 <br>
 
-A texture pack is a folder in `data/texturepacks/` with a `pack.txt` and the pictures it
+A texture pack is a folder in `texturepacks` with a `pack.txt` and the pictures it
 changes. Everything else comes from the game.
 
 ```
-data/texturepacks/My Pack/
+texturepacks/My Pack/
 ├── pack.txt          name=My Pack
 │                     desc=My first texture pack
 ├── icon.png          32x32, optional

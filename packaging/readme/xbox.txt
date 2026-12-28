@@ -12,6 +12,8 @@ if you do, please tell us how it went, and on which TV and cable.
 
 Worlds are saved in E:\UDATA\4d434f47: back that folder up before you update.
 
+Skin packs go in MCOLDGEN\data\skinpacks, texture packs in MCOLDGEN\data\texturepacks.
+
 Text too soft on your TV? Turn off Deflicker in Settings > Graphics. Edges cut off?
 Turn on Fit HUD to TV there.
 

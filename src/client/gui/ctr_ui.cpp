@@ -43,6 +43,8 @@ Fit* s_fit = 0;
 CtrPlace s_menu = { CTR_BOTTOM, -80, -16, 1 };
 CtrPlace s_before;
 bool s_inMenu = false, s_items = false;
+const void* s_key = 0; const void* s_keyWas = 0;
+bool s_misplaced = false;
 
 CtrPlace placeOf(const Fit& f) {
     const float w = f.box[2] - f.box[0], h = f.box[3] - f.box[1];
@@ -191,12 +193,14 @@ void ctrFrameStart() {
     s_playing = s_playingNow; s_playingNow = false;
     s_pointer = s_pointerAsked; s_pointerAsked = false;
     s_inMenu = s_items = false; s_fit = 0;
+    s_keyWas = s_key; s_key = 0; s_misplaced = false;
     ctrMeasure(0);
     ctrUi(CTR_TOP, -40, -16, 1);
 }
 
 void ctrMenuBegin(const void* key) {
     s_fit = &s_fits[key];
+    s_key = key;
     s_inMenu = true;
     s_menu = placeOf(*s_fit);
     static const Fit none = { { 480, 272, 0, 0 } };
@@ -211,6 +215,11 @@ void ctrWholeScreen() {
 }
 void ctrMenuEnd() {
     ctrMeasure(0);
+
+    if (s_fit && s_key != s_keyWas) {
+        const CtrPlace p = placeOf(*s_fit);
+        s_misplaced = p.x != s_menu.x || p.y != s_menu.y || p.k != s_menu.k;
+    }
     s_inMenu = false;
     ctrUi(s_before.screen, s_before.x, s_before.y, s_before.k);
 }
@@ -281,6 +290,7 @@ bool ctrGameWalk(unsigned char* x, unsigned char* y) {
 }
 bool ctrPlaying() { return s_playing; }
 bool ctrMenuJump() { return s_jump; }
+bool ctrFrameUnseen() { return s_jump || s_misplaced; }
 bool ctrTapped() { return s_tapped; }
 int ctrDragRows(float* x, float* y) { const int r = s_dragRows; s_dragRows = 0; *x = s_pressX; *y = s_pressY; return r; }
 void ctrDragTake() { s_long = true; }
