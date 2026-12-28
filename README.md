@@ -106,7 +106,7 @@ edition was.
 
 - **Nothing in the way of the world.** It has the whole top screen. The hotbar, your coordinates, a
   map that fills in as you walk and the buttons for the inventory, crafting and pause are below.
-- **Look around with the stylus** by drawing it over the map, or with a second stick: a New 3DS's C-stick or a Circle Pad Pro (experimental: turn it on in Settings > Control).
+- **Look around with the stylus** by drawing it over the map, or with a New 3DS's C-stick.
 - **Big slots.** Chests, furnaces, crafting, trading and the Creative inventory fill the bottom
   screen, and the recipe or the item you picked is shown on the top one.
 - **Signs and books** stay on the top screen while you write them with the console's own keyboard.
@@ -169,7 +169,7 @@ Every layout is drawn in the game, under **Settings > Controls**.
 | **Android** | Touch, a gamepad, or the Xperia Play's own buttons |
 | **PC** | Keyboard and mouse as in Java Edition, or a gamepad |
 | **Wii** | Wii Remote + Nunchuk (point to look around, or Layouts 2 and 3: the stick looks and the D-pad walks; click in menus and type), Classic Controller, or GameCube pad |
-| **Nintendo 3DS** | Buttons, with the stylus (or a C-stick or Circle Pad Pro) as the camera; four layouts |
+| **Nintendo 3DS** | Buttons, with the stylus (or a C-stick) as the camera; four layouts |
 | **GameCube** | GameCube pad (hold **Z** and press **Start** for Select) |
 | **Xbox** | Xbox controller in any port, three layouts |
 

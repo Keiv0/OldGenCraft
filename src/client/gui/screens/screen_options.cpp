@@ -117,9 +117,6 @@ static const OptionRowDef g_optionRows[OPT_CATEGORIES][OPT_MAX_ROWS] = {
 #else
         { 0,       "Control Scheme", {"Layout 1", "Layout 2", "Layout 3", "Layout 4", "Layout 5"}, 5, 0,
           false, 0, 0, true },
-#if defined(PLATFORM_3DS)
-        { 0,       "Circle Pad Pro", {"Off", "On", 0, 0}, 2, 0 },
-#endif
 #endif
     },
     {
@@ -203,8 +200,6 @@ static const int g_optionRowCount[OPT_CATEGORIES] = { 16, 5, 14, 9 };
 static const int g_optionRowCount[OPT_CATEGORIES] = { 16, 5, 15, 9 };
 #elif defined(PLATFORM_ANDROID)
 static const int g_optionRowCount[OPT_CATEGORIES] = { 17, 11, 12, 9 };
-#elif defined(PLATFORM_3DS)
-static const int g_optionRowCount[OPT_CATEGORIES] = { 15, 6, 12, 9 };
 #else
 static const int g_optionRowCount[OPT_CATEGORIES] = { 15, 5, 12, 9 };
 #endif
@@ -435,10 +430,6 @@ static void optionsApply() {
     extern int g_blockToggle;
     g_blockToggle = g_optionValueIdx[CAT_CONTROLS][10];
 #endif
-#if defined(PLATFORM_3DS)
-    extern int g_circlePadPro;
-    g_circlePadPro = g_optionValueIdx[CAT_CONTROLS][5];
-#endif
     g_japaneseLayout = g_optionValueIdx[CAT_CONTROLS][ROW_JPLAYOUT];
     g_fpsCap30     = !g_optionValueIdx[CAT_GRAPHICS][ROW_FPSCAP30];
     g_bedrockFog   = g_optionValueIdx[CAT_GRAPHICS][ROW_BEDROCKFOG] != 0;
@@ -591,10 +582,6 @@ void optionsSave() {
 #if defined(PLATFORM_PS2)
 
             if (c == CAT_GRAPHICS && r == ROW_PROGRESSIVE) continue;
-#endif
-#if defined(PLATFORM_3DS)
-
-            if (c == CAT_CONTROLS && r == 5) continue;
 #endif
             fprintf(f, "%s=%d\n", g_optionRows[c][r].label, g_optionValueIdx[c][r]);
         }
