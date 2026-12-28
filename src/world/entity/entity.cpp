@@ -75,7 +75,7 @@ void* Entity::operator new(size_t n) {
         for (int i = 0; i < s_poolN; i++)
             if (!s_slotUsed[i]) { s_slotUsed[i] = true; return s_pool + (size_t)i * ENTITY_SLOT; }
     }
-    return malloc(n);
+    return ::operator new(n);
 }
 
 void Entity::operator delete(void* p) {
@@ -90,7 +90,7 @@ void Entity::operator delete(void* p) {
         s_dropsFree++;
         return;
     }
-    free(p);
+    ::operator delete(p);
 }
 
 Entity::Entity(Level* level)

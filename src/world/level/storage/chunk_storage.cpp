@@ -380,8 +380,8 @@ static unsigned char* payload() {
 
 namespace { struct BigBuf {
     unsigned char* p = 0;
-    ~BigBuf() { free(p); }
-    unsigned char* get(int n) { free(p); p = (unsigned char*)malloc(n); return p; }
+    ~BigBuf() { delete[] p; }
+    unsigned char* get(int n) { delete[] p; p = new (std::nothrow) unsigned char[n]; return p; }
 }; }
 
 static bool readRecord(RegionFile* rf, int x, int z, unsigned char* buf, int cap,
