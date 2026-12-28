@@ -1516,7 +1516,7 @@ bool vuDraw(Renderer::ePrimitiveType prim, int count, const void* data, Renderer
     { const unsigned long long t = diagUs(); s_td.vuState += t - tv; tv = t; }
     int batches = 0, drawn = 0;
     for (size_t r = 0; r < s_runCount.size(); r++) { batches += (s_runCount[r] + VU_BATCH - 1) / VU_BATCH; drawn += s_runCount[r]; }
-    const int need = VU_CONST_QW + 4 + batches * 9 + 8;
+    const int need = VU_CONST_QW + 4 + batches * 10 + 8;
     if (s_vuOpen && vUsedQw() + need > VIFQ) vuPhaseClose();
     if (need > VIFQ) return false;
     vuPhaseOpen();
@@ -1920,7 +1920,7 @@ bool vuDrawGen(Renderer::ePrimitiveType prim, int count, const void* data, Rende
 
     int batches = 0, drawn = 0;
     for (size_t r = 0; r < s_runCount.size(); r++) { batches += (s_runCount[r] + fmt.batch - 1) / fmt.batch; drawn += s_runCount[r]; }
-    const int need = VU_CONST_QW + 4 + batches * 9 + 8;
+    const int need = VU_CONST_QW + 4 + batches * 10 + 8;
     if (s_vuOpen && vUsedQw() + need > VIFQ) vuPhaseClose();
     if (need > VIFQ) return false;
     vuPhaseOpen();
