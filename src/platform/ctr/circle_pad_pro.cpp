@@ -105,21 +105,18 @@ int along(int raw, int rest, float k) {
 }
 void run(void*) {
     for (bool quit = false; !quit; ) {
-        Handle status = 0;
         s_got = 0;
 
         const bool there = R_SUCCEEDED(open());
-        if (there && R_SUCCEEDED(call(IPC_MakeHeader(0xC, 0, 0), 0, &status)) &&
-            R_SUCCEEDED(call(IPC_MakeHeader(0xA, 0, 0), 0, &s_got))) {
+        if (there && R_SUCCEEDED(call(IPC_MakeHeader(0xA, 0, 0), 0, &s_got))) {
             for (int tries = 0; tries < 4 && !quit; tries++) {
                 call(IPC_MakeHeader(6, 1, 0), 1);
-                const Handle ev[2] = { status, s_quit };
-                s32 which = -1;
-                const Result r = svcWaitSynchronizationN(&which, ev, 2, false, 14 * MS);
-                if (R_SUCCEEDED(r) && R_DESCRIPTION(r) != RD_TIMEOUT) quit = which == 1;
-                if (quit || *(volatile u8*)(s_shared + 8) == 2) break;
 
-                if (R_SUCCEEDED(call(IPC_MakeHeader(9, 0, 0)))) svcWaitSynchronization(status, 14 * MS);
+                for (int waited = 0; waited < 8 && !quit && *(volatile u8*)(s_shared + 8) != 2; waited++)
+                    quit = R_DESCRIPTION(svcWaitSynchronization(s_quit, 14 * MS)) != RD_TIMEOUT;
+                if (quit || *(volatile u8*)(s_shared + 8) == 2) break;
+                call(IPC_MakeHeader(9, 0, 0));
+                quit = R_DESCRIPTION(svcWaitSynchronization(s_quit, 14 * MS)) != RD_TIMEOUT;
             }
             Rest c;
             int ok = !quit && *(volatile u8*)(s_shared + 8) == 2 ? calibration(&c) : 0;
@@ -141,7 +138,6 @@ void run(void*) {
             call(IPC_MakeHeader(4, 0, 0));
             call(IPC_MakeHeader(2, 0, 0));
         }
-        if (status) svcCloseHandle(status);
         if (s_got) svcCloseHandle(s_got);
         if (!quit) quit = R_DESCRIPTION(svcWaitSynchronization(s_quit, 1000 * MS)) != RD_TIMEOUT;
     }

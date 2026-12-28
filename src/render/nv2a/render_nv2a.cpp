@@ -942,9 +942,15 @@ bool Renderer::StartFrame(unsigned int clearAbgr) {
     Clear(CLEAR_COLOUR | CLEAR_DEPTH);
     return true;
 }
+
+static bool backBufferShown() {
+    return ((*(volatile unsigned int*)(VIDEO_BASE + 0x00600800) ^ (unsigned int)pb_back_buffer()) & 0x03FFFFFF) == 0;
+}
 void Renderer::EndFrame() {
 #if defined(XBOX_LOG_FRAMES)
     const unsigned long long tDone0 = sysTimeUs64();
+    static unsigned int torn = 0;
+    if (backBufferShown()) torn++;
 #endif
     waitIdle();
 #if defined(XBOX_LOG_FRAMES)
@@ -958,6 +964,8 @@ void Renderer::EndFrame() {
     static unsigned int lastVbl = 0;
     while (g_fpsCap30 && pb_get_vbl_counter() - lastVbl < 2) pb_wait_for_vbl();
     while (pb_finished()) pb_wait_for_vbl();
+
+    while (backBufferShown()) pb_wait_for_vbl();
     lastVbl = pb_get_vbl_counter();
     s_p = s_kicked = pb_begin();
     profEnd(PROF_VBLANK);
@@ -968,8 +976,8 @@ void Renderer::EndFrame() {
     static unsigned int worst = 0, slow = 0;
     { const unsigned int us = (unsigned int)(tDone1 - s_logStart); if (us > worst) worst = us; if (us > 16700) slow++; }
     if (s_frameId % 60 == 0) {
-        printf("render: worst %u us, over 16.7 ms %u, frame %u, vbl %u, cpu %u us, gpu wait %u us, draws %u, verts %u, texels %u K, textures %u, full states %u, chunk faces %u, "
-               "arena %u K, ring %u K, push %u K, free %u K\n", worst, slow, s_frameId, (unsigned)pb_get_vbl_counter(), (unsigned)(s_logCpu / 60), (unsigned)(s_logGpu / 60),
+        printf("render: shown unfinished %u, worst %u us, over 16.7 ms %u, frame %u, vbl %u, cpu %u us, gpu wait %u us, draws %u, verts %u, texels %u K, textures %u, full states %u, chunk faces %u, "
+               "arena %u K, ring %u K, push %u K, free %u K\n", torn, worst, slow, s_frameId, (unsigned)pb_get_vbl_counter(), (unsigned)(s_logCpu / 60), (unsigned)(s_logGpu / 60),
                s_logDraws / 60, s_logVerts / 60, s_logTexels / 1024, (unsigned)s_texCache.size(), s_logSets / 60, s_logFaces / 60,
                s_arenaUsed / 1024, s_ringUsed / 1024, (unsigned)((char*)s_p - (char*)s_head) / 1024, sysFreeMem() / 1024);
         worst = slow = 0; s_logCpu = s_logGpu = 0; s_logDraws = s_logVerts = s_logTexels = s_logSets = s_logFaces = 0;

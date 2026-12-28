@@ -110,6 +110,7 @@ void inputPeek(InputPad* pad) {
 }
 void inputSticks(InputPad* pad) {
     if (s_wake < 0) { readPad(pad); return; }
+    freshen();
     DI();
     *pad = s_now;
     EI();

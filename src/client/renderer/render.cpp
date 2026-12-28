@@ -2031,6 +2031,7 @@ void gameRender(MenuState& s) {
         return;
     }
 
+    { void playerLookLate(); playerLookLate(); }
     float a = g_timerAlpha;
     float ix = g_level.player->xo + (g_level.player->x - g_level.player->xo) * a;
     float iy = g_level.player->yo + (g_level.player->y - g_level.player->yo) * a;
