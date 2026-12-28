@@ -1,19 +1,19 @@
 <div align="center"><img src="https://raw.githubusercontent.com/Pencea-Flavius/OldGenCraft/main/.github/assets/splash.gif" width="640" alt="Minecraft: Old-Gen Edition"></div>
 
-Every fix since the first 2.0.0, bigger menus on the TV, new controls for the Wii and the 3DS, and a first version for the original Xbox.
+Crash fixes for the PSP-1000, PS2, 3DS and Xbox, and every other fix since the first 2.1.0. If you downloaded 2.1.0 again after it came out, you may already have some of them.
 
 ## Downloads
 
 | Platform | File | Status |
 |---|---|---|
-| **PSP** | `Minecraft-Old-Gen-Edition-v2.1.0-PSP.zip` | Stable |
-| **PlayStation 2** | `Minecraft-Old-Gen-Edition-v2.1.0-PS2.zip` | Playable |
-| **Android** 2.0 and newer | `Minecraft-Old-Gen-Edition-v2.1.0-Android.apk` | Playable |
-| **PC (Linux)** | `Minecraft-Old-Gen-Edition-v2.1.0-PC-Linux-x86_64.zip` | Playable |
-| **Wii** | `Minecraft-Old-Gen-Edition-v2.1.0-Wii.zip` | Playable |
-| **Nintendo 3DS** | `Minecraft-Old-Gen-Edition-v2.1.0-3DS.cia` (install with FBI), or the `.zip` for the Homebrew Launcher | Playable |
-| **GameCube** | `Minecraft-Old-Gen-Edition-v2.1.0-GameCube-WIP.zip` | 🚧 Work in progress |
-| **Xbox** (the first one) | `Minecraft-Old-Gen-Edition-v2.1.0-Xbox-WIP.zip` | 🚧 Work in progress |
+| **PSP** | `Minecraft-Old-Gen-Edition-v2.1.1-PSP.zip` | Stable |
+| **PlayStation 2** | `Minecraft-Old-Gen-Edition-v2.1.1-PS2.zip` | Playable |
+| **Android** 2.0 and newer | `Minecraft-Old-Gen-Edition-v2.1.1-Android.apk` | Playable |
+| **PC (Linux)** | `Minecraft-Old-Gen-Edition-v2.1.1-PC-Linux-x86_64.zip` | Playable |
+| **Wii** | `Minecraft-Old-Gen-Edition-v2.1.1-Wii.zip` | Playable |
+| **Nintendo 3DS** | `Minecraft-Old-Gen-Edition-v2.1.1-3DS.cia` (install with FBI), or the `.zip` for the Homebrew Launcher | Playable |
+| **GameCube** | `Minecraft-Old-Gen-Edition-v2.1.1-GameCube-WIP.zip` | 🚧 Work in progress |
+| **Xbox** (the first one) | `Minecraft-Old-Gen-Edition-v2.1.1-Xbox-WIP.zip` | 🚧 Work in progress |
 
 Each zip has a `README.txt` with the install steps.
 
@@ -23,27 +23,40 @@ Each zip has a `README.txt` with the install steps.
 > [!WARNING]
 > **The GameCube build has not been tested much, and the Xbox one has only run in an emulator.** Expect bugs, and please report them.
 
-**Updating from 2.0.0?** Your worlds still open. Back up your `saves` folder, then copy the new version over the old one. Worlds from v1.x and from Pocket Edition do not open.
-
-## New
-
-- **Original Xbox:** the first version, with view distances up to 12×12 chunks.
-- **PS2, Wii and GameCube:** the inventory, crafting, chests and the other item screens are twice as big. The old size is in Settings > User Interface > GUI Size.
-- **Wii and GameCube:** Deflicker and Fit HUD to TV, for CRT TVs, in Settings > Graphics.
-- **Wii Remote:** two new layouts, where the Nunchuk's stick moves the camera and the D-pad walks. The old Layouts 2 and 3, for the Classic and GameCube controllers, are now 4 and 5.
-- **3DS:** Layout 3 is for left-handed players and Layout 4 has break and jump on the left. On a New 3DS the C-stick is the main way to look around.
+**Updating from 2.0.0 or 2.1.0?** Your worlds still open. Back up your `saves` folder, then copy the new version over the old one. Worlds from v1.x and from Pocket Edition do not open.
 
 ## Fixed
 
-- **Mobs** thought it was daytime when Brightness was at 80% or more, so spiders did not attack at night.
-- **Double chests** on a chunk border no longer split in two.
-- **Redstone:** pistons move once the power has settled, and clocks keep running after you save and load.
-- **Dogs** no longer freeze after their owner gets hit.
-- **The sky** is no longer covered by a dark shape in third person.
-- **Texture packs** without their own water, lava or portal no longer show a red error.
-- **GameCube:** the picture on real consoles, and a restart after playing for a while.
-- **Wii:** a Nunchuk that is slow to answer is found, so you can walk and look around.
-- **3DS:** the camera buttons turn the way they are placed, and it is faster with many animals around.
-- **PS Vita:** Layout 5 can be picked when the console sends its right stick.
-- **PS2:** the controls answer a little sooner.
-- **Android:** Help & Options no longer stays open over the next world.
+**All platforms**
+- A new world no longer crashes when the memory is free but in small pieces.
+- A dead bush looks the same from both sides.
+- Large GUI Size: the crafting menu has a wider row and a full-size grid.
+- The right pictures behind the title menu.
+
+**PSP**
+- PSP-1000: no more crash in the jungle when a mob spawns with the memory full.
+
+**PlayStation 2**
+- A crash that could happen with a lot of terrain in view.
+- The camera answers the stick a little sooner. Still feels late? Try Settings > Graphics > 60 FPS.
+
+**Nintendo 3DS**
+- Leaving the Luma menu no longer freezes the console.
+- Writing on a sign no longer crashes the game.
+- Menus on the bottom screen no longer show a wrong first frame.
+- The Circle Pad Pro option is gone: it never worked. If you have one and can make it work, please open a pull request.
+
+**Wii**
+- A Classic Controller's sticks reach all the way, so sprinting works and the camera is not slow.
+- Plants are no longer mirrored from behind.
+
+**GameCube**
+- It checks the SD card before trusting it, and says why it cannot save.
+
+**Xbox**
+- No more freeze when the End portal opens.
+- No more flicker at 60 FPS when a frame takes too long.
+- Plants are no longer mirrored from behind.
+
+**Android**
+- Sprinting goes on when you press jump.

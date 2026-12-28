@@ -15,6 +15,10 @@ struct LceHowToTopic {
 
 static const LceHowToTopic kLceHowTo[] = {
     { "What's New",
+      "\010Old-Gen Edition 2.1.1\013\n"
+      "\n"
+      "- Fixed crashes on the PSP-1000, the PlayStation 2, the Nintendo 3DS and the Xbox, and sprinting on the Wii and Android.\n"
+      "\n"
       "\010Old-Gen Edition 2.0\013\n"
       "\n"
       "- Now on the PlayStation 2, Android and PC too, with the Wii, the GameCube and the Nintendo 3DS in progress.\n"

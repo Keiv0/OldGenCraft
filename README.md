@@ -107,6 +107,8 @@ edition was.
 - **Nothing in the way of the world.** It has the whole top screen. The hotbar, your coordinates, a
   map that fills in as you walk and the buttons for the inventory, crafting and pause are below.
 - **Look around with the stylus** by drawing it over the map, or with a New 3DS's C-stick.
+- **The Circle Pad Pro does not work.** I do not own one and could not get it working, so the option is
+  gone. If you have one and can make it work on a real 3DS, please open a pull request.
 - **Big slots.** Chests, furnaces, crafting, trading and the Creative inventory fill the bottom
   screen, and the recipe or the item you picked is shown on the top one.
 - **Signs and books** stay on the top screen while you write them with the console's own keyboard.
