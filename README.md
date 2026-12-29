@@ -133,7 +133,7 @@ Every zip has a `README.txt` with the same steps.
 | **PC (Linux)** | Install SDL2, libmpg123 and libpng, [get Minecraft's files](#minecrafts-files), then run `play.sh`. |
 | **Wii** | Copy the `apps` folder onto the SD card, then start the game from the Homebrew Channel. |
 | **Nintendo 3DS** | Install the `.cia` with FBI and start the game from the HOME menu. Or copy the `3ds` folder from the zip onto the SD card and use the Homebrew Launcher. For sound, dump the DSP firmware once from Luma3DS's Rosalina menu. |
-| **GameCube** 🚧 | Start the `.iso` from Dolphin, Swiss or a drive replacement. |
+| **GameCube** 🚧 | Start the `.iso` from Dolphin, Swiss or a drive replacement. With Swiss and an SD card, the card must be FAT32 (not exFAT) and has to stay in. |
 | **Xbox** 🚧 | Copy the `MCOLDGEN` folder to the hard drive of a modded console, for example into `E:\Games`, and start it from your dashboard. |
 
 > [!IMPORTANT]

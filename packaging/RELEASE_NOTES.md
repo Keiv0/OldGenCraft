@@ -1,6 +1,6 @@
 <div align="center"><img src="https://raw.githubusercontent.com/Pencea-Flavius/OldGenCraft/main/.github/assets/splash.gif" width="640" alt="Minecraft: Old-Gen Edition"></div>
 
-A small update: a fall damage fix for all platforms, Gamma for the Wii and the Xbox, and two fixes for the 3DS.
+A small update: a fall damage fix for all platforms, Gamma for the Wii and the Xbox, two fixes for the 3DS, and a GameCube that starts from an SD card with Swiss.
 
 ## Downloads
 
@@ -36,6 +36,10 @@ Each zip has a `README.txt` with the install steps.
 **Nintendo 3DS**
 - Turning the camera with the stylus no longer presses the buttons or the hotbar by accident. They now react when you lift the stylus, and only if you did not drag it.
 - Skin packs work in the installed version (`.cia`).
+
+**GameCube**
+- Starting the `.iso` from an SD card with Swiss no longer stops at a black screen. The card must be FAT32, not exFAT. This was also added after the first upload.
+- If the game cannot find its disc, it now tells you what to do.
 
 **README**
 - What Gamma, Brightness and Widescreen do on each platform. On a 16:9 TV the world gets wider and the menus stay the same, on purpose: they are pixel perfect.

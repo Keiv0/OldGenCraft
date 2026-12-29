@@ -11,6 +11,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <fcntl.h>
+#include <dirent.h>
 #include <malloc.h>
 #include <strings.h>
 #include <unistd.h>
@@ -22,6 +23,7 @@ Entry* s_fst = 0;
 unsigned int s_entries = 0;
 const char* s_names = 0;
 mutex_t s_dvdLock = LWP_MUTEX_NULL;
+int s_iso = -1;
 const unsigned int WINDOW = 16384;
 alignas(32) unsigned char s_window[WINDOW];
 unsigned int s_winAt = 0, s_winLen = 0;
@@ -33,6 +35,7 @@ unsigned int s_pics = 0, s_picsAt = 0, s_picsEnd = 0;
 
 bool dvdRaw(void* p, unsigned int at, unsigned int len) {
     if (s_pics && at >= s_picsAt && at + len <= s_picsEnd) { aramRead(p, s_pics + (at - s_picsAt), len); return true; }
+    if (s_iso >= 0) return lseek(s_iso, at, SEEK_SET) == (off_t)at && read(s_iso, p, len) == (ssize_t)len;
     dvdcmdblk b;
     for (int tries = 0; tries < 3; tries++)
         if (DVD_ReadPrio(&b, p, len, at, 2) >= 0) return true;
@@ -142,9 +145,46 @@ int dDirNext(_reent* r, DIR_ITER* it, char* name, struct stat* st) {
 int dDirClose(_reent*, DIR_ITER*) { return 0; }
 devoptab_t s_dvd;
 
-bool dvdMount() {
+volatile int s_driveDone = 0;
+void driveCb(s32 result, dvdcmdblk*) { s_driveDone = result < 0 ? -1 : 1; }
+bool driveReady() {
+    static dvdcmdblk b;
     DVD_Init();
-    if (DVD_Mount() < 0) return false;
+    if (!DVD_MountAsync(&b, driveCb)) return false;
+    for (int t = 0, none = 0; t < 200 && none < 20 && !s_driveDone; t++) {
+        const s32 st = DVD_GetCmdBlockStatus(&b);
+        none = st == DVD_STATE_NO_DISK || st == DVD_STATE_COVER_OPEN || st == DVD_STATE_WRONG_DISK ? none + 1 : 0;
+        if (st == DVD_STATE_FATAL_ERROR) break;
+        usleep(100000);
+    }
+    return s_driveDone > 0;
+}
+
+int isoFind(const char* dir, int depth) {
+    DIR* d = opendir(dir);
+    if (!d) return -1;
+    int fd = -1;
+    char path[320];
+    while (dirent* e = fd < 0 ? readdir(d) : 0) {
+        if (e->d_name[0] == '.') continue;
+        const int n = snprintf(path, sizeof path - 1, "%s%s", dir, e->d_name);
+        if (n >= (int)sizeof path - 1) continue;
+        if (e->d_type == DT_DIR) {
+            if (depth < 2) { strcpy(path + n, "/"); fd = isoFind(path, depth + 1); }
+            continue;
+        }
+        if (n < 4 || (strcasecmp(path + n - 4, ".iso") && strcasecmp(path + n - 4, ".gcm"))) continue;
+        char id[6];
+        fd = open(path, O_RDONLY);
+        if (fd >= 0 && (read(fd, id, 6) != 6 || memcmp(id, "GMCEHB", 6) != 0)) { close(fd); fd = -1; }
+        if (fd >= 0) printf("boot: the disc is %s\n", path);
+    }
+    closedir(d);
+    return fd;
+}
+
+bool dvdMount() {
+    if (s_iso < 0 && !driveReady()) return false;
     LWP_MutexInit(&s_dvdLock, false);
     alignas(32) unsigned int h[8];
     LWP_MutexLock(s_dvdLock);
@@ -277,27 +317,27 @@ const char *s_assets = "sd:/mcgc/", *s_saves = "aram:/";
 bool s_sdBad = false;
 int s_card = GC_CARD_NONE;
 
-bool sdMount(const DISC_INTERFACE* io) {
-    if (!fatMount("sd", io, 0, 16, 8)) {
+bool sdMount(const DISC_INTERFACE* io) { return fatMount("sd", io, 0, 16, 8); }
+
+bool sdOpen(const DISC_INTERFACE* io, bool* canWrite) {
+    const char *const path = "sd:/mcgc/test.tmp", word[8] = "mcgc ok";
+    char back[8] = "";
+    *canWrite = false;
+    if (!sdMount(io)) {
         if (io->startup() && io->isInserted()) s_sdBad = true;
         return false;
     }
-    const char *const path = "sd:/mcgc/test.tmp", word[8] = "mcgc ok";
-    char back[8] = "";
     mkdir("sd:/mcgc", 0777);
-    FILE* f = fopen(path, "wb");
-    bool ok = f && fwrite(word, 1, 8, f) == 8;
-    if (f && fclose(f) != 0) ok = false;
-    if (ok) {
-        f = fopen(path, "rb");
-        ok = f && fread(back, 1, 8, f) == 8 && memcmp(back, word, 8) == 0;
-        if (f) fclose(f);
-    }
-    if (ok) { remove(path); return true; }
-    printf("boot: an SD card that cannot be written\n");
+    if (FILE* f = fopen(path, "wb")) { fwrite(word, 1, 8, f); fclose(f); }
     fatUnmount("sd");
-    s_sdBad = true;
-    return false;
+    if (!sdMount(io)) return false;
+    if (FILE* f = fopen(path, "rb")) {
+        *canWrite = fread(back, 1, 8, f) == 8 && memcmp(back, word, 8) == 0;
+        fclose(f);
+    }
+    if (*canWrite) remove(path);
+    else { printf("boot: an SD card that cannot be written\n"); s_sdBad = true; }
+    return true;
 }
 }
 const char* gcAssetBase() { return s_assets; }
@@ -324,6 +364,17 @@ void platformBoot() {
     setvbuf(stdout, out, _IOLBF, sizeof out);
     lateStart();
     VIDEO_Init();
+
+    const DISC_INTERFACE* saves = 0;
+    bool sd = false;
+    for (const DISC_INTERFACE* io : { &__io_gcsd2, &__io_gcsdb, &__io_gcsda }) {
+        if (!sdOpen(io, &sd)) continue;
+        s_iso = isoFind("sd:/", 0);
+        if (s_iso >= 0) break;
+        if (sd && !saves) saves = io;
+        fatUnmount("sd");
+    }
+    if (s_iso < 0) sd = saves && sdMount(saves);
     const bool disc = dvdMount();
     if (disc) s_assets = "dvd:/";
 
@@ -337,9 +388,6 @@ void platformBoot() {
     unsigned int lo = 0, hi = 0;
     if (disc) picsRange(&lo, &hi);
     if (!aramMount(sounds + (hi - lo) + CARD_ARAM + 32)) printf("boot: no room in the ARAM for the session's chunks\n");
-    bool sd = false;
-    for (const DISC_INTERFACE* io : { &__io_gcsd2, &__io_gcsdb, &__io_gcsda })
-        if (!sd) sd = sdMount(io);
     if (sd) s_saves = "sd:/mcgc/";
     else if ((s_card = cardMount()) == GC_CARD_OK) s_saves = "card:/";
     if (disc) picsLoad(lo, hi);
