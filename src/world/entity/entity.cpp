@@ -439,7 +439,7 @@ void Entity::checkFallDamage(float ya, bool onGround) {
                 if (t > 0) level->handleFallOn(xt, yt, zt, this, fallDistance);
             }
 
-            if (!isInWater()) causeFallDamage(fallDistance);
+            if (!isInWaterQuiet()) causeFallDamage(fallDistance);
             fallDistance = 0;
         }
     } else {

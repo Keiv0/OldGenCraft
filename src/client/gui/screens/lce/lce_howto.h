@@ -19,6 +19,8 @@ static const LceHowToTopic kLceHowTo[] = {
       "\n"
       "- Gamma on the Wii and the Xbox. On the Nintendo 3DS, turning the camera no longer presses the buttons, and skin packs work in the installed version.\n"
       "\n"
+      "- Falling into water, still or flowing, no longer hurts.\n"
+      "\n"
       "\010Old-Gen Edition 2.1.1\013\n"
       "\n"
       "- Fixed crashes on the PSP-1000, the PlayStation 2, the Nintendo 3DS and the Xbox, and sprinting on the Wii and Android.\n"

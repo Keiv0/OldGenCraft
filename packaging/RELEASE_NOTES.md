@@ -1,6 +1,6 @@
 <div align="center"><img src="https://raw.githubusercontent.com/Pencea-Flavius/OldGenCraft/main/.github/assets/splash.gif" width="640" alt="Minecraft: Old-Gen Edition"></div>
 
-A small update: Gamma for the Wii and the Xbox, and two fixes for the 3DS. The other versions have no big changes.
+A small update: a fall damage fix for all platforms, Gamma for the Wii and the Xbox, and two fixes for the 3DS.
 
 ## Downloads
 
@@ -26,6 +26,9 @@ Each zip has a `README.txt` with the install steps.
 **Updating from any 2.x version?** Your worlds still open. Back up your `saves` folder, then copy the new version over the old one. Worlds from v1.x and from Pocket Edition do not open.
 
 ## Changed since 2.1.1
+
+**All platforms**
+- Falling into water, still or flowing, no longer hurts. This was added on December 29, after the first upload of 2.1.2: if you downloaded it before that, please download it again.
 
 **Wii and Xbox**
 - Settings > Graphics has Gamma instead of Brightness. It makes the whole picture lighter or darker, and starts at 50%.
