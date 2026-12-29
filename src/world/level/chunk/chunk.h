@@ -742,6 +742,7 @@ void chunkSectionFreeLayers(ChunkSection* s);
 void chunkMeshFree(void* p);
 void chunkMeshPoolInit(void* mem, unsigned bytes);
 unsigned chunkMeshPoolBytes();
+void* chunkMeshPoolMem();
 unsigned chunkMeshPoolLargest();
 void chunkMeshPoolForget();
 unsigned chunkMeshPoolWant();

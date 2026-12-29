@@ -1,6 +1,7 @@
 
 #include "platform/boot.h"
 #include "platform/gc/gc.h"
+#include "world/level/chunk/chunk.h"
 #include <gccore.h>
 #include <fat.h>
 #include <sdcard/gcsd.h>
@@ -400,10 +401,90 @@ void platformSetupCallbacks(void (*onExit)(), void (*)(), void (*)()) {
 void platformDetect(int*, int*) {}
 void platformKeepAwake() {}
 bool platformStorageReady(const char*) { return true; }
+
+extern "C" const unsigned int gcGo[], gcGoEnd[];
+asm(R"(
+    .section .text
+    .balign 32
+    .global gcGo, gcGoEnd
+gcGo:
+    lwz 4, 0(3)
+    addi 3, 3, 4
+1:  lwz 5, 0(3)
+    lwz 6, 4(3)
+    lwz 7, 8(3)
+    addi 3, 3, 12
+    cmpwi 7, 0
+    beq 3f
+    mtctr 7
+2:  lwz 8, 0(6)
+    stw 8, 0(5)
+    dcbst 0, 5
+    sync
+    icbi 0, 5
+    addi 5, 5, 4
+    addi 6, 6, 4
+    bdnz 2b
+    b 1b
+3:  sync
+    isync
+    mtlr 4
+    blr
+gcGoEnd:
+)");
+unsigned int* s_go = 0;
+bool swissLoad() {
+    char path[320] = "";
+    FILE* f = 0;
+    for (const char* n : { "sd:/ipl.dol", "sd:/boot.dol", "sd:/autoexec.dol" })
+        if (!f && (f = fopen(n, "rb"))) strcpy(path, n);
+    if (!f)
+        if (DIR* d = opendir("sd:/")) {
+            while (dirent* e = readdir(d)) {
+                const size_t n = strlen(e->d_name);
+                if (n > 8 && !strncasecmp(e->d_name, "swiss", 5) && !strcasecmp(e->d_name + n - 4, ".dol")) { snprintf(path, sizeof path, "sd:/%s", e->d_name); f = fopen(path, "rb"); break; }
+            }
+            closedir(d);
+        }
+    unsigned char* const mem = (unsigned char*)chunkMeshPoolMem();
+    const unsigned int room = chunkMeshPoolBytes() - 1024;
+    if (!f) return false;
+    if (!mem) { fclose(f); return false; }
+    const unsigned int size = fread(mem, 1, room, f);
+    const bool whole = size > 0x100 && fgetc(f) == EOF;
+    fclose(f);
+
+    const unsigned int* const h = (const unsigned int*)mem;
+    const unsigned int m0 = (unsigned int)mem, m1 = m0 + room + 1024, start = h[56];
+    unsigned int* go = (unsigned int*)(mem + room);
+    bool ok = whole, entry = false;
+    *go++ = start;
+    for (int i = 0; ok && i < 18; i++) {
+        const unsigned int at = h[i], to = h[18 + i], n = (h[36 + i] + 3) & ~3u;
+        if (!n) continue;
+        ok = !((at | to) & 3) && n <= size && at <= size && at + (h[36 + i]) <= size && to >= 0x80003100 && to < 0x81700000 && to + n <= 0x81700000 && (to + n <= m0 || to >= m1);
+        if (start >= to && start < to + n) entry = true;
+        *go++ = to; *go++ = m0 + at; *go++ = n >> 2;
+    }
+    go[0] = go[1] = go[2] = 0;
+    if (!ok || !entry) { printf("boot: %s cannot be started\n", path); return false; }
+    s_go = (unsigned int*)(mem + room);
+    memcpy(s_go + 64, gcGo, (gcGoEnd - gcGo) * 4);
+    DCFlushRange(s_go, 1024);
+    ICInvalidateRange(s_go, 1024);
+    printf("boot: back to %s\n", path);
+    return true;
+}
 void platformExit() {
     lateWrite();
+    const bool swiss = swissLoad();
     fatUnmount("sd");
     fatUnmount("card");
     cardFlush();
+    if (swiss) {
+        SYS_ResetSystem(SYS_SHUTDOWN, 0, 0);
+        IRQ_Disable();
+        ((void (*)(unsigned int*))(s_go + 64))(s_go);
+    }
     exit(0);
 }

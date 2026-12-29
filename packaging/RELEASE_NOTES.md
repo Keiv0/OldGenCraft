@@ -39,6 +39,7 @@ Each zip has a `README.txt` with the install steps.
 
 **GameCube**
 - Starting the `.iso` from an SD card with Swiss works now, tested on a real GameCube. Before, it stopped at a black screen. The card must be FAT32, not exFAT. This was also added after the first upload.
+- Exit Game goes back to Swiss, if Swiss is on the SD card too (`ipl.dol`, `boot.dol`, `autoexec.dol` or `swiss*.dol`, not in a folder). This one has not been tried on a real console yet.
 - If the game cannot find its disc, it now tells you what to do.
 
 **README**
