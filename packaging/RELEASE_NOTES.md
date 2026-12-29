@@ -38,7 +38,7 @@ Each zip has a `README.txt` with the install steps.
 - Skin packs work in the installed version (`.cia`).
 
 **GameCube**
-- Starting the `.iso` from an SD card with Swiss no longer stops at a black screen. The card must be FAT32, not exFAT. This was also added after the first upload.
+- Starting the `.iso` from an SD card with Swiss should no longer stop at a black screen. It has not been tried on a real console yet, so tell us if it works. The card must be FAT32, not exFAT. This was also added after the first upload.
 - If the game cannot find its disc, it now tells you what to do.
 
 **README**
