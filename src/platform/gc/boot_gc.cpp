@@ -366,6 +366,8 @@ void platformBoot() {
     lateStart();
     VIDEO_Init();
 
+    for (int t = 0; t < 50 && (EXI_ProbeEx(EXI_CHANNEL_0) == 0 || EXI_ProbeEx(EXI_CHANNEL_1) == 0); t++) usleep(10000);
+
     const DISC_INTERFACE* saves = 0;
     bool sd = false;
     for (const DISC_INTERFACE* io : { &__io_gcsd2, &__io_gcsdb, &__io_gcsda }) {
