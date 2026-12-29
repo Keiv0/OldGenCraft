@@ -28,7 +28,7 @@ Each zip has a `README.txt` with the install steps.
 ## Changed since 2.1.1
 
 **Wii and Xbox**
-- Settings > Graphics has Gamma instead of Brightness. It makes the whole picture lighter or darker, and starts at 50%. If the game feels slower on your Wii, please tell us.
+- Settings > Graphics has Gamma instead of Brightness. It makes the whole picture lighter or darker, and starts at 50%.
 
 **Nintendo 3DS**
 - Turning the camera with the stylus no longer presses the buttons or the hotbar by accident. They now react when you lift the stylus, and only if you did not drag it.
