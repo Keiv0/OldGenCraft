@@ -73,13 +73,13 @@ const Row kRows[] = {
     { LCE_SET_GRAPHICS, "60 FPS",                "60 FPS" },
     { LCE_SET_GRAPHICS, "Mipmapping",            "Mipmapping" },
     { LCE_SET_GRAPHICS, "Render Clouds",         "Clouds" },
-#if defined(PLATFORM_PC)
+#if defined(PLATFORM_PC) || defined(PLATFORM_XBOX) || defined(PLATFORM_WII) && !defined(PLATFORM_GC)
     { LCE_SET_GRAPHICS, "Gamma",                 "Gamma" },
 #endif
     { LCE_SET_GRAPHICS, "Interface Opacity",     "Interface Opacity" },
     { LCE_SET_GRAPHICS, "View Distance",         "View Distance" },
     { LCE_SET_GRAPHICS, "Leaves",                "Leaves" },
-#if !defined(PLATFORM_PC)
+#if !(defined(PLATFORM_PC) || defined(PLATFORM_XBOX) || defined(PLATFORM_WII) && !defined(PLATFORM_GC))
     { LCE_SET_GRAPHICS, "Brightness",            "Brightness" },
 #endif
     { LCE_SET_GRAPHICS, "Fog",                   "Fog" },

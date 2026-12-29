@@ -149,7 +149,7 @@ static const OptionRowDef g_optionRows[OPT_CATEGORIES][OPT_MAX_ROWS] = {
         { 0,          "Particles",       {"Off", "On", 0, 0}, 2, 1 },
         { 0,          "Smooth Lighting", {"Off", "On", 0, 0}, 2, 1 },
 
-#if defined(PLATFORM_PC)
+#if defined(PLATFORM_PC) || defined(PLATFORM_XBOX) || defined(PLATFORM_WII) && !defined(PLATFORM_GC)
 
 #if defined(PLATFORM_ANDROID)
         { 0,          "Gamma",           {0, 0, 0, 0}, 11, 4, true, 0, 10 },
@@ -248,6 +248,7 @@ void renderGxSetWidescreen(bool wide);
 bool renderGxTvIsWide();
 void renderGxSetDeflicker(bool on);
 void renderGxSetMargins(bool on);
+void renderGxSetGamma(float slider);
 #endif
 
 #define CAT_GRAPHICS    2
@@ -486,6 +487,9 @@ static void optionsApply() {
 #if defined(PLATFORM_PC)
     void renderGlSetGamma(float slider);
     renderGlSetGamma(g_optionValueIdx[CAT_GRAPHICS][ROW_BRIGHTNESS] / 10.0f);
+    float wantGamma = 0.0f;
+#elif defined(PLATFORM_XBOX) || defined(PLATFORM_WII) && !defined(PLATFORM_GC)
+    renderGxSetGamma(g_optionValueIdx[CAT_GRAPHICS][ROW_BRIGHTNESS] / 10.0f);
     float wantGamma = 0.0f;
 #else
     float wantGamma = (g_optionValueIdx[CAT_GRAPHICS][ROW_BRIGHTNESS] / 10.0f) * BRIGHT_GAMMA_MAX;

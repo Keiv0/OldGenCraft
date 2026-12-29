@@ -894,6 +894,19 @@ int renderGxMargins() { return s_margin; }
 void renderGxSetWidescreen(bool wide) { s_aspectK = (480.0f / 272.0f) / (wide ? 16.0f / 9.0f : 4.0f / 3.0f); }
 bool renderGxTvIsWide() { return (XVideoGetEncoderSettings() & VIDEO_WIDESCREEN) != 0; }
 
+static float s_gammaExp = 1;
+static bool s_rampUp = false;
+static void gammaRamp() {
+    static float s_rampExp = 1;
+    const float e = s_gammaExp;
+    if (!s_rampUp || e == s_rampExp) return;
+    s_rampExp = e;
+    PB_GAMMA_RAMP r;
+    for (int i = 0; i < 256; i++) r.red[i] = r.green[i] = r.blue[i] = (uint8_t)(powf(i / 255.0f, e) * 255 + 0.5f);
+    pb_set_gamma_ramp(&r);
+}
+void renderGxSetGamma(float slider) { s_gammaExp = 1.0f / (slider * 1.5f + 0.5f); gammaRamp(); }
+
 void Renderer::Initialise() {
 
     if (!XVideoSetMode(FBW, FBH, 32, REFRESH_DEFAULT) && !XVideoSetMode(FBW, FBH, 32, 60) && !XVideoSetMode(FBW, FBH, 32, 50))
@@ -903,6 +916,8 @@ void Renderer::Initialise() {
     pb_size(PUSH_BYTES);
     const int err = pb_init();
     if (err) { printf("render: pbkit says %d\n", err); return; }
+    s_rampUp = true;
+    gammaRamp();
     pb_show_front_screen();
     s_ring = (unsigned char*)gpuAlloc(RING_BYTES);
     s_touchLock = sysSemaCreate("tex", 1, 1);

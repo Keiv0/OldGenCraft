@@ -14,6 +14,7 @@
 [Install](#install) ·
 [Minecraft's files](#minecrafts-files) ·
 [Controls](#controls) ·
+[Widescreen and gamma](#widescreen-gamma-and-brightness) ·
 [Skins and textures](#skins-and-texture-packs) ·
 [Build](#building-from-source) ·
 [Credits](#credits)
@@ -192,6 +193,25 @@ Then pick **Layout 4**. Without the plugin the PSP never tells a game about L2, 
 the right stick. The layout stays greyed out until a controller shows up.
 
 </details>
+
+## Widescreen, gamma and brightness
+
+All three are in **Settings > Graphics**.
+
+| Platform | Gamma | Brightness | Widescreen |
+|---|:---:|:---:|:---:|
+| **Wii**, **Xbox** | ✅ | – | ✅ |
+| **PC**, **Android** | ✅ | – | fits any screen |
+| **PlayStation 2**, **GameCube** | – | ✅ | ✅ |
+| **PSP**, **Nintendo 3DS** | – | ✅ | – |
+
+- **Gamma** makes the whole picture lighter or darker, menus included. The finished picture has
+  to go through the graphics chip once more. The Wii and the Xbox have the hardware for that, and
+  so do PCs and phones. The other consoles have Brightness instead.
+- **Brightness** lights up only the dark places in the world, like caves and the night.
+- **Widescreen** gives you a wider view of the world on a 16:9 TV. The menus, the hotbar and the
+  icons do not change, and **that is on purpose**: they are pixel perfect, and squeezing them to
+  fit would make the icons and the text uneven.
 
 ## Skins and texture packs
 
