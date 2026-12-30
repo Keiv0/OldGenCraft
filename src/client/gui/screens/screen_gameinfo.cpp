@@ -37,7 +37,21 @@ Page s_page = PAGE_INFO;
 int  s_sel = 0;
 
 bool s_invisible, s_fly, s_hunger;
-bool s_fire, s_tnt;
+
+struct HostRow { const char* label; int option, rule; };
+const HostRow kHost[] = {
+    { "Fire Spreads",         HOST_FIRE_SPREADS, 0 },
+    { "TNT Explodes",         HOST_TNT, 0 },
+    { "Daylight Cycle",       0, RULE_DAYLIGHT_CYCLE },
+    { "Keep Inventory",       0, RULE_KEEP_INVENTORY },
+    { "Mob Spawning",         0, RULE_MOB_SPAWNING },
+    { "Mob Griefing",         0, RULE_MOB_GRIEFING },
+    { "Mob Loot",             0, RULE_MOB_LOOT },
+    { "Tile Drops",           0, RULE_TILE_DROPS },
+    { "Natural Regeneration", 0, RULE_NATURAL_REGEN },
+};
+const int HOST_ROWS = (int)(sizeof(kHost) / sizeof(kHost[0]));
+bool s_host[HOST_ROWS];
 
 enum PlayerRow { ROW_INVISIBLE, ROW_FLY, ROW_HUNGER };
 int playerRows(int* out) {
@@ -112,15 +126,17 @@ void closePlayerOptions() {
 }
 
 void openHostOptions() {
-    s_fire = gameOption(HOST_FIRE_SPREADS);
-    s_tnt = gameOption(HOST_TNT);
+    for (int i = 0; i < HOST_ROWS; i++)
+        s_host[i] = kHost[i].option ? gameOption(kHost[i].option) : gameRule(kHost[i].rule);
     s_page = PAGE_HOST;
     s_sel = 0;
 }
 
 void closeHostOptions() {
-    gameOptionSet(HOST_FIRE_SPREADS, s_fire);
-    gameOptionSet(HOST_TNT, s_tnt);
+    for (int i = 0; i < HOST_ROWS; i++) {
+        if (kHost[i].option) gameOptionSet(kHost[i].option, s_host[i]);
+        else                 gameRuleSet(kHost[i].rule, s_host[i]);
+    }
     s_page = PAGE_INFO;
     s_sel = 0;
 }
@@ -168,12 +184,11 @@ void GameInfoScreen::handleInput(MenuState&, unsigned int pressed, unsigned int)
         }
         return;
     }
-    moveSel(pressed, 2);
+    moveSel(pressed, HOST_ROWS);
     if (pressed & BTN_CIRCLE) { uiSound(UI_SFX_BACK); closeHostOptions(); return; }
     if (pressed & (BTN_CROSS | BTN_LEFT | BTN_RIGHT)) {
         uiSound(UI_SFX_PRESS);
-        if (s_sel == 0) s_fire = !s_fire;
-        else            s_tnt = !s_tnt;
+        s_host[s_sel] = !s_host[s_sel];
     }
 }
 
@@ -186,15 +201,11 @@ void drawPlayerIcon(float x, float y, float size) {
 }
 
 const float OPT_PAD = 8.0f, OPT_HEAD_H = 22.0f, ICON = 16.0f;
-float optionsPanel(int rows, bool withIcon, const char* head) {
+float optionsPanel(int rows, const char* head) {
     const float h = OPT_PAD + OPT_HEAD_H + rows * LCE_CHECK_H + OPT_PAD;
     lcePanel(PANEL_X, PANEL_Y, PANEL_W, h);
-    float tx = PANEL_X + OPT_PAD;
-    if (withIcon) {
-        drawPlayerIcon(tx, PANEL_Y + OPT_PAD + (OPT_HEAD_H - ICON) * 0.5f - 2.0f, ICON);
-        tx += ICON + 6.0f;
-    }
-    lceTextFlat(tx, PANEL_Y + OPT_PAD + (OPT_HEAD_H - LCE_TEXT_H) * 0.5f - 2.0f, head, LCE_PANEL_TEXT, LCE_TEXT_1);
+    drawPlayerIcon(PANEL_X + OPT_PAD, PANEL_Y + OPT_PAD + (OPT_HEAD_H - ICON) * 0.5f - 2.0f, ICON);
+    lceTextFlat(PANEL_X + OPT_PAD + ICON + 6.0f, PANEL_Y + OPT_PAD + (OPT_HEAD_H - LCE_TEXT_H) * 0.5f - 2.0f, head, LCE_PANEL_TEXT, LCE_TEXT_1);
     return PANEL_Y + OPT_PAD + OPT_HEAD_H;
 }
 
@@ -226,13 +237,15 @@ void GameInfoScreen::renderContent(MenuState& s) {
     } else if (s_page == PAGE_PLAYER) {
         int rows[3];
         const int n = playerRows(rows);
-        const float y0 = optionsPanel(n, true, pausePlayerName());
+        const float y0 = optionsPanel(n, pausePlayerName());
         for (int i = 0; i < n; i++)
             lceCheckRow(PANEL_X + OPT_PAD, y0 + i * LCE_CHECK_H, rowLabel(rows[i]), *rowValue(rows[i]), s_sel == i);
     } else {
-        const float y0 = optionsPanel(2, false, "Host Options");
-        lceCheckRow(PANEL_X + OPT_PAD, y0, "Fire Spreads", s_fire, s_sel == 0);
-        lceCheckRow(PANEL_X + OPT_PAD, y0 + LCE_CHECK_H, "TNT Explodes", s_tnt, s_sel == 1);
+        const float w = 185.0f, h = 2.0f * OPT_PAD + HOST_ROWS * LCE_CHECK_H;
+        const float x = lceSnap((480.0f - w) * 0.5f), y = lceSnap((272.0f - h) * 0.5f);
+        lcePanel(x, y, w, h);
+        for (int i = 0; i < HOST_ROWS; i++)
+            lceCheckRow(x + OPT_PAD, y + OPT_PAD + i * LCE_CHECK_H, kHost[i].label, s_host[i], s_sel == i);
     }
 
     {
