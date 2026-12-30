@@ -1,6 +1,7 @@
 
 #include "platform/input.h"
 #include "platform/ctr/ctr_touch.h"
+#include "client/gui/screens/control_scheme.h"
 #include <3ds.h>
 
 bool g_new3ds = false;
@@ -38,6 +39,12 @@ void inputPeek(InputPad* pad) {
         irrstCstickRead(&right);
         pad->rx = axis(right.dx, 140);
         pad->ry = axis(-right.dy, 140);
+    }
+    // B maintenu : le Circle Pad tourne la camera au lieu de faire marcher (disposition "Buttons")
+    if ((h & KEY_B) && controlSchemeActive() == 0) {
+        pad->rx = pad->lx;
+        pad->ry = pad->ly;
+        pad->lx = pad->ly = 128;
     }
     touchPosition t;
     hidTouchRead(&t);
