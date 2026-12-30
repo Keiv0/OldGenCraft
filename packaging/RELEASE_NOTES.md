@@ -3,7 +3,7 @@
 Sheep are back, a new Host Options menu, Auto Swim, and a bigger crosshair. It also has every fix that was added to 2.1.2 after its first upload.
 
 > [!NOTE]
-> **All files were replaced twice on December 30, after the first upload:** first with a fix for pistons, then with fixes for the camera and for touch. If you downloaded 2.1.3 before that, please download it again.
+> **All files were replaced three times on December 30, after the first upload:** first with a fix for pistons, then with fixes for the camera and for touch, then with a fix for silverfish and slimes. If you downloaded 2.1.3 before that, please download it again.
 
 ## Downloads
 
@@ -35,6 +35,7 @@ Each zip has a `README.txt` with the install steps.
 - Host Options (in the Game Info menu) now has the full list from the later console versions, without leaving the world: fire, TNT, daylight cycle, keep inventory, mobs, loot, drops and regeneration, plus time of day, difficulty, game mode, weather and the world spawn point. Time, game mode, weather and spawn point need Host Privileges, which turns off achievements in that world.
 - The game writes in the chat what you changed.
 - A piston placed where there was already redstone power could push two ways at once and keep two arms. Now it pushes one way, and an extra arm in your world goes away when something next to it changes. This is the fix from the second upload.
+- Silverfish could not hurt you at all, and medium slimes could not on flat ground. Now they do. New in the fourth upload.
 - Camera, new in the third upload:
   - In Creative, a camera you point at takes a picture whatever you hold. One next to you does it too, if the click has nothing else to do.
   - A camera that is already counting down no longer blocks another one that is ready.
