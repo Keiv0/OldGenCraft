@@ -41,6 +41,7 @@ Each zip has a `README.txt` with the install steps.
 - Climbing into a boat from the water while you hold jump no longer throws you out again. Press jump once more to get out.
 - A baby zombie riding a chicken now chases you and hits, and its body turns with its head.
 - The end poem is twice as big on PS2, Wii, GameCube and Xbox. Speeding it up is slower now, so you can still read it, and the text no longer runs over the buttons.
+- Fewer monsters appear outside at night. Nothing appears within 6 blocks of a torch, as before.
 - A map you take from the Creative menu in the End or the Nether is now a map of that place. It was always the Overworld's, so in the End it stayed blank.
 - The saving screen shows up right away.
 
