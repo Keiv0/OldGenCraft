@@ -12,8 +12,8 @@ Sheep are back, a new Host Options menu, Auto Swim, and a bigger crosshair. It a
 | **PC (Linux)** | `Minecraft-Old-Gen-Edition-v2.1.3-PC-Linux-x86_64.zip` | Playable |
 | **Wii** | `Minecraft-Old-Gen-Edition-v2.1.3-Wii.zip` | Playable |
 | **Nintendo 3DS** | `Minecraft-Old-Gen-Edition-v2.1.3-3DS.cia` (install with FBI), or the `.zip` for the Homebrew Launcher | Playable |
+| **Xbox** (the first one) | `Minecraft-Old-Gen-Edition-v2.1.3-Xbox.zip` | Playable |
 | **GameCube** | `Minecraft-Old-Gen-Edition-v2.1.3-GameCube-WIP.zip` | 🚧 Work in progress |
-| **Xbox** (the first one) | `Minecraft-Old-Gen-Edition-v2.1.3-Xbox-WIP.zip` | 🚧 Work in progress |
 
 Each zip has a `README.txt` with the install steps.
 
@@ -21,7 +21,7 @@ Each zip has a `README.txt` with the install steps.
 > **You need to own Minecraft: Java Edition.** The PC version does not include its textures, sounds and music: the `README.txt` in the zip shows how to get them from your own copy.
 
 > [!WARNING]
-> **The GameCube build has not been tested much, and the Xbox one has only run in an emulator.** Expect bugs, and please report them.
+> **The GameCube build has not been tested much.** Expect bugs, and please report them.
 
 **Updating from any 2.x version?** Your worlds still open. Back up your `saves` folder, then copy the new version over the old one. Worlds from v1.x and from Pocket Edition do not open.
 
@@ -35,6 +35,9 @@ Each zip has a `README.txt` with the install steps.
 
 **All except PSP and Android**
 - The crosshair is twice as big at HUD Size 2 and 3.
+
+**Xbox**
+- No longer a work in progress: it runs well on real consoles.
 
 **Wii**
 - The triggers of a GameCube controller react when pressed a third of the way.
