@@ -3,6 +3,7 @@
 #include "platform/gc/gc.h"
 #include "world/level/chunk/chunk.h"
 #include <gccore.h>
+#include <ogc/lwp_watchdog.h>
 #include <fat.h>
 #include <sdcard/gcsd.h>
 #include <sys/iosupport.h>
@@ -358,15 +359,55 @@ unsigned int gcSaveFree() {
     return n > 0x7FFFFFFF ? 0x7FFFFFFF : (unsigned int)n;
 }
 
+namespace {
+u32 slotId(int chn) {
+    u32 id = ~0u;
+    u16 ask = 0;
+    if (!EXI_Lock(chn, EXI_DEVICE_0, 0)) return id;
+    if (EXI_Select(chn, EXI_DEVICE_0, EXI_SPEED1MHZ)) {
+        EXI_ImmEx(chn, &ask, 2, EXI_WRITE);
+        EXI_ImmEx(chn, &id, 4, EXI_READ);
+        EXI_Deselect(chn);
+    }
+    EXI_Unlock(chn);
+    return id;
+}
+bool sdStop(int chn) {
+    if (EXI_ProbeEx(chn) != 1) return false;
+    const u32 id = slotId(chn);
+    if (id && !(id & 0xFFFF0003) && (id & 0xFC) && slotId(chn) == id) return false;
+    if (!EXI_Lock(chn, EXI_DEVICE_0, 0)) return false;
+    if (EXI_Select(chn, EXI_DEVICE_0, EXI_SPEED1MHZ)) {
+        u8 stop[6] = { 0x4C, 0, 0, 0, 0, 0x61 }, b = 0;
+        EXI_ImmEx(chn, stop, 6, EXI_WRITE);
+        EXI_ImmEx(chn, &b, 1, EXI_READ);
+        const u64 t0 = gettime();
+        for (int same = 0; same < 8 && ticks_to_millisecs(gettime() - t0) < 500; same = b == 0xFF ? same + 1 : 0)
+            EXI_ImmEx(chn, &b, 1, EXI_READ);
+        EXI_Deselect(chn);
+    }
+    EXI_Unlock(chn);
+    return id != ~0u;
+}
+void slotsWait() {
+    for (int t = 0; t < 50 && (EXI_ProbeEx(EXI_CHANNEL_0) == 0 || EXI_ProbeEx(EXI_CHANNEL_1) == 0); t++) usleep(10000);
+}
+}
+
 void platformBoot() {
+#ifdef GC_LOG
     SYS_STDIO_Report(true);
+#endif
 
     static char out[1024];
     setvbuf(stdout, out, _IOLBF, sizeof out);
     lateStart();
     VIDEO_Init();
 
-    for (int t = 0; t < 50 && (EXI_ProbeEx(EXI_CHANNEL_0) == 0 || EXI_ProbeEx(EXI_CHANNEL_1) == 0); t++) usleep(10000);
+    slotsWait();
+    bool again = false;
+    for (int chn = 0; chn < 3; chn++) again |= sdStop(chn);
+    if (again) { EXI_ProbeReset(); slotsWait(); }
 
     const DISC_INTERFACE* saves = 0;
     bool sd = false;

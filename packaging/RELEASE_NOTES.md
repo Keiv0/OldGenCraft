@@ -40,8 +40,17 @@ Each zip has a `README.txt` with the install steps.
 **GameCube**
 - Starting the `.iso` from an SD card with Swiss works now, tested on a real GameCube. Before, it stopped at a black screen. The card must be FAT32, not exFAT. This was also added after the first upload.
 - Exit Game goes back to Swiss, if Swiss is on the SD card too (`ipl.dol`, `boot.dol`, `autoexec.dol` or `swiss*.dol`, not in a folder). Tested on a real GameCube too.
-- An SD card in a memory card slot adapter (GC2SD, SD Gecko) should be found now. Before, only SD2SP2 worked. This one has not been tried on a real console yet.
+- An SD card in a memory card slot adapter (GC2SD, SD Gecko) is found now, tested on a real GameCube. Before, only SD2SP2 worked.
 - If the game cannot find its disc, it now tells you what to do.
+- The `.iso` also starts when Swiss boots it through the console's own menu.
+- Bats and other mobs should no longer lose their texture after a long session.
+
+**PlayStation 2** (added on December 30, download it again if you have an older 2.1.2)
+- 60 FPS is on by default, so the camera reacts faster. If you already have an `options.txt`, turn it on in Settings > Graphics.
+- A missed read of the controller no longer stops the camera for a moment.
+- It should start from an SD card inside a memory card (MMCE), and from newer versions of wLaunchELF.
+- PCSX2 on Windows should find the `data` folder now.
+- These were tested in PCSX2 but not on a real PS2 yet. If something is worse than before, please open an issue.
 
 **README**
 - What Gamma, Brightness and Widescreen do on each platform. On a 16:9 TV the world gets wider and the menus stay the same, on purpose: they are pixel perfect.

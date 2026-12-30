@@ -529,6 +529,9 @@ static void optionsSetDefaults() {
 #if defined(PLATFORM_TV) && !defined(PLATFORM_GC)
     g_optionValueIdx[CAT_GRAPHICS][ROW_LEAVES] = 2;
 #endif
+#if defined(PLATFORM_PS2)
+    g_optionValueIdx[CAT_GRAPHICS][ROW_FPSCAP30] = 1;
+#endif
 #if defined(PLATFORM_WII) || defined(PLATFORM_XBOX)
     g_optionValueIdx[CAT_GRAPHICS][ROW_WIDESCREEN] = renderGxTvIsWide();
     g_optionValueIdx[CAT_GRAPHICS][ROW_FPSCAP30] = 1;
