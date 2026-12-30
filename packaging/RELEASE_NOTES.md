@@ -40,6 +40,7 @@ Each zip has a `README.txt` with the install steps.
 - Torches and other light blocks are brighter at night, as on the consoles. They were too dark.
 - Climbing into a boat from the water while you hold jump no longer throws you out again. Press jump once more to get out.
 - A baby zombie riding a chicken now chases you and hits, and its body turns with its head.
+- A map you take from the Creative menu in the End or the Nether is now a map of that place. It was always the Overworld's, so in the End it stayed blank.
 - The saving screen shows up right away.
 
 Coming from an older version? The [2.1.3 notes](https://github.com/Pencea-Flavius/OldGenCraft/releases/tag/v2.1.3) and [2.1.2 notes](https://github.com/Pencea-Flavius/OldGenCraft/releases/tag/v2.1.2) list what else changed, and this version has it all.
