@@ -1,7 +1,7 @@
 
 #include "render/render_manager.h"
 void chunkMeshFree(void* p);
-void* chunkMeshBorrowOrAsk(std::size_t n);
+void* chunkMeshBorrowOrAsk(__SIZE_TYPE__ n);
 #include "gpu/texture.h"
 #include "platform/sys.h"
 #include "util/prof.h"
