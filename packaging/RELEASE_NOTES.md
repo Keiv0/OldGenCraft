@@ -2,6 +2,9 @@
 
 Sheep are back, a new Host Options menu, Auto Swim, and a bigger crosshair. It also has every fix that was added to 2.1.2 after its first upload.
 
+> [!NOTE]
+> **All files were replaced on December 30, a few hours after the first upload,** with a fix for pistons. If you downloaded 2.1.3 before that, please download it again.
+
 ## Downloads
 
 | Platform | File | Status |
@@ -31,9 +34,10 @@ Each zip has a `README.txt` with the install steps.
 - Animals walk away and make room for others again, like on the consoles. Before, the area around you filled up with the same animals, so in some worlds sheep never appeared. Animals you keep in a pen stay.
 - Host Options (in the Game Info menu) now has the full list from the later console versions, without leaving the world: fire, TNT, daylight cycle, keep inventory, mobs, loot, drops and regeneration, plus time of day, difficulty, game mode, weather and the world spawn point. Time, game mode, weather and spawn point need Host Privileges, which turns off achievements in that world.
 - The game writes in the chat what you changed.
+- A piston placed where there was already redstone power could push two ways at once and keep two arms. Now it pushes one way, and an extra arm in your world goes away when something next to it changes. This is the fix from the second upload.
 - Auto Swim, a new option in Settings > Control: you swim up by yourself when you walk forward in water. It starts on for PSP and Android, and off for the rest.
 
-**All except PSP and Android**
+**PlayStation 2, Wii, GameCube, Xbox and PC**
 - The crosshair is twice as big at HUD Size 2 and 3.
 
 **Xbox**
