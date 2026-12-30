@@ -1419,7 +1419,7 @@ static void renderMiningCrack(float ex, float ey, float ez) {
 int g_blockOutline = 1;
 static void renderSelectionOutline(float ex, float ey, float ez) {
     (void)ex; (void)ey; (void)ez;
-    if (!g_blockOutline) return;
+    if (!g_blockOutline || g_photoPending) return;
     if (!g_worldBuilt || !g_level.player) return;
 
     float aimY = g_level.player->yRot, aimX = g_level.player->xRot;
