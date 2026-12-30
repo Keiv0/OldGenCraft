@@ -54,10 +54,18 @@ const unsigned int LOOK_RIGHT = BTN_CIRCLE, LOOK_DOWN = BTN_CROSS;
 #endif
 const unsigned int kPhys[CONTROL_SCHEMES][CA_COUNT] = {
 
+#if defined(PLATFORM_3DS)
+    // A = sauter, X = inventaire, Y = fabrication ; B + Circle Pad = camera
+    { BTN_LTRIGGER, BTN_RTRIGGER, BTN_CROSS, BTN_DOWN, BTN_UP,
+      BTN_LEFT, BTN_RIGHT,
+      0, 0, 0, 0,
+      0, BTN_TRIANGLE, BTN_SQUARE, 0 },
+#else
     { BTN_LTRIGGER, BTN_RTRIGGER, BTN_START, BTN_DOWN, BTN_UP,
       BTN_LEFT, BTN_RIGHT,
       BTN_SQUARE, LOOK_RIGHT, BTN_TRIANGLE, LOOK_DOWN,
       0, 0, 0, 0 },
+#endif
 
 #if defined(PLATFORM_3DS)
 
@@ -809,7 +817,11 @@ int controlSchemeListed(const int** list) {
 }
 
 bool controlSchemeHasCraftButton() {
+    #if defined(PLATFORM_3DS)
+    return controlSchemeButtonFor(ACT_CRAFT) != 0;
+#else
     return controlSchemeActive() > 0 && controlSchemeButtonFor(ACT_CRAFT) != 0;
+#endif
 }
 
 int controlSchemeActive() {
@@ -1141,10 +1153,10 @@ void controlsPageInput(MenuState& s, unsigned int pressed) {
 unsigned int controlSchemeButtonFor(unsigned int logical) {
     int scheme = controlSchemeActive();
 #if defined(PLATFORM_3DS)
-    if (scheme <= 0 && logical == BTN_CIRCLE) return LOOK_RIGHT;
-    if (scheme <= 0 && logical == BTN_CROSS) return LOOK_DOWN;
-#endif
+    if (scheme < 0) return logical;
+#else
     if (scheme <= 0) return logical;
+#endif
     for (int a = 0; a < CA_COUNT; a++)
         if (kLogical[a] == logical) return kPhys[scheme][a];
     return logical;
