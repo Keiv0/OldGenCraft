@@ -165,6 +165,15 @@ void operator delete(void* p, size_t) noexcept { chunkMeshFree(p); }
 void operator delete[](void* p, size_t) noexcept { chunkMeshFree(p); }
 #endif
 
+void* chunkWorkAlloc(size_t n) {
+    void* p = memalign(16, n);
+#if defined(PLATFORM_WII) || defined(PLATFORM_3DS) || defined(PLATFORM_XBOX) || defined(PLATFORM_PSP) || \
+    (defined(PLATFORM_PS2) && !defined(ALLOC_TRACE))
+    if (!p) p = chunkMeshBorrow(n);
+#endif
+    return p;
+}
+
 static size_t vboBytes(size_t b) {
     if (b <= 4096) return (b + 63) & ~(size_t)63;
     size_t p = 4096;
@@ -304,7 +313,7 @@ unsigned int lightKeyRGB(int key, float floorMin) {
     float sky[3];
     lightSkyTerm(g_world.lightningBoltTime > 0, sky);
     const float floorB = g_brightRamp[0];
-    const float s = g_brightRamp[key >> 4] - floorB, bl = g_brightRamp[key & 15] - floorB;
+    const float s = g_brightRamp[key >> 4] - floorB, bl = g_blockRamp[key & 15] - floorB;
     unsigned int c = 0xFF000000u;
     for (int i = 0; i < 3; i++) {
         float v = floorB + s * sky[i] + bl;

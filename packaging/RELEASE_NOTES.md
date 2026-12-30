@@ -3,7 +3,7 @@
 Sheep are back, a new Host Options menu, Auto Swim, and a bigger crosshair. It also has every fix that was added to 2.1.2 after its first upload.
 
 > [!NOTE]
-> **All files were replaced three times on December 30, after the first upload:** first with a fix for pistons, then with fixes for the camera and for touch, then with a fix for silverfish and slimes. If you downloaded 2.1.3 before that, please download it again.
+> **All files were replaced four times on December 30, after the first upload:** first with a fix for pistons, then with fixes for the camera and for touch, then with a fix for silverfish and slimes, then with memory fixes for the GameCube and a few others. If you downloaded 2.1.3 before that, please download it again.
 
 ## Downloads
 
@@ -36,11 +36,22 @@ Each zip has a `README.txt` with the install steps.
 - The game writes in the chat what you changed.
 - A piston placed where there was already redstone power could push two ways at once and keep two arms. Now it pushes one way, and an extra arm in your world goes away when something next to it changes. This is the fix from the second upload.
 - Silverfish could not hurt you at all, and medium slimes could not on flat ground. Now they do. New in the fourth upload.
+- New in the fifth upload:
+  - Climbing into a boat from the water while you hold jump no longer throws you out again. Press jump once more to get out.
+  - A baby zombie riding a chicken now chases you and hits, and its body turns with its head.
+  - Torches and other light blocks are as bright as on the consoles. They were too dark at night.
+  - The saving screen shows up right away.
 - Camera, new in the third upload:
   - In Creative, a camera you point at takes a picture whatever you hold. One next to you does it too, if the click has nothing else to do.
   - A camera that is already counting down no longer blocks another one that is ready.
   - The outline of the block you look at no longer shows up in photos.
 - Auto Swim, a new option in Settings > Control: you swim up by yourself when you walk forward in water. It starts on for PSP and Android, and off for the rest.
+
+**GameCube**
+- In jungles and other dense places the memory filled up: parts of the world were missing or dark, and "STORAGE OOM" could show up. Fixed, and the view distance gets shorter by itself when a place does not fit. The same memory fixes are in the other versions too. New in the fifth upload, only tested in an emulator so far.
+
+**PlayStation 2**
+- The menu background could show up with a black land and a purple sky. New in the fifth upload.
 
 **PlayStation 2, Wii, GameCube, Xbox and PC**
 - The crosshair is twice as big at HUD Size 2 and 3.

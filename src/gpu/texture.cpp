@@ -291,6 +291,10 @@ static bool textureLoadPsmRaw(const char* path, Texture* out, int psm, bool want
 
     int texW = nextPow2(w);
     int texH = nextPow2(h);
+#if defined(PLATFORM_WII)
+
+    if (psm == TEX_FMT_5650) { texW = (w + 7) & ~7; texH = (h + 7) & ~7; }
+#endif
 
     const bool is16 = (psm == TEX_FMT_4444 || psm == TEX_FMT_5551 || psm == TEX_FMT_5650);
     const size_t bpp = is16 ? 2 : 4;

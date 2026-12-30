@@ -859,6 +859,7 @@ int main(int argc, char* argv[]) {
 
         if (s.screen == SCREEN_GAME) {
             profBegin(PROF_XRENDER);
+            const bool saving = g_saveRequested;
             gameRender(s);
             profEnd(PROF_XRENDER);
 
@@ -866,7 +867,7 @@ int main(int argc, char* argv[]) {
             g_renderer.StateSetDepthTestEnable(false);
 
             { extern bool g_photoPending;
-              if (gameProgressScreenUp() && !g_photoPending) { g_renderer.EndFrame(); continue; } }
+              if ((gameProgressScreenUp() || saving) && !g_photoPending) { g_renderer.EndFrame(); continue; } }
             if (gameSettleOverlay(s)) { g_renderer.EndFrame(); continue; }
 #if defined(PLATFORM_PC)
             if (showcaseFrame()) continue;
